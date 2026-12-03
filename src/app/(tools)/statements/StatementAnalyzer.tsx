@@ -136,7 +136,7 @@ export function StatementAnalyzer() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-sm text-ink-2">Beneish M-Score</p>
-                    <p className="text-5xl font-semibold tracking-tight">{result.b.mScore.toFixed(2)}</p>
+                    <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">{result.b.mScore.toFixed(2)}</p>
                   </div>
                   <StatusBadge tone={mTone}>{mLabel}</StatusBadge>
                 </div>
@@ -159,7 +159,7 @@ export function StatementAnalyzer() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-sm text-ink-2">Altman Z″-Score (current year)</p>
-                    <p className="text-5xl font-semibold tracking-tight">{result.z.z === null ? "—" : result.z.z.toFixed(2)}</p>
+                    <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">{result.z.z === null ? "—" : result.z.z.toFixed(2)}</p>
                   </div>
                   <StatusBadge tone={zTone}>{zLabel}</StatusBadge>
                 </div>

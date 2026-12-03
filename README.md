@@ -1,6 +1,6 @@
-# Fi-Visor
+# Fivisor
 
-Fi-Visor is a web app for analyzing startup finances and screening for fraud. All analysis runs in the browser, so no figures or files are uploaded to a server.
+Fivisor is a web app for analyzing startup finances and screening for fraud. All analysis runs in the browser, so no figures or files are uploaded to a server.
 
 ## Modules
 
@@ -29,7 +29,7 @@ npm run build      # production build
 
 ```
 src/
-  app/            Next.js App Router pages (/, /startup, /fraud, /statements)
+  app/            Next.js App Router pages: home (/) and the tools in (tools)/ (/startup, /fraud, /statements)
   components/     UI primitives and SVG charts
   lib/            Analysis engines (pure TypeScript, unit-tested)
     startup.ts      startup metrics and projection

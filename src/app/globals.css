@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
+/* Fivisor — classical parchment & royal-blue theme */
 :root {
   color-scheme: light;
-  --page: #f6f7f9;
-  --surface: #ffffff;
-  --surface-2: #f1f3f5;
-  --ink: #191919;
-  --ink-2: #5f6368;
-  --border: rgba(11, 11, 11, 0.1);
-  --grid: #e7e7e7;
-  --axis: #c2c2c2;
-  --accent: #1b64be;
-  --accent-ink: #ffffff;
-  --series-1: #257de0;
-  --series-2: #f47230;
+  --cream: #e9deb1; /* header band */
+  --page: #f7f1dc; /* parchment page */
+  --surface: #fffbef; /* cards */
+  --surface-2: #f3ead0; /* table heads, hovers */
+  --ink: #1a2160; /* deep navy text */
+  --ink-2: #4b507a; /* secondary text */
+  --border: rgba(26, 33, 96, 0.16);
+  --rule: #9a9178; /* header bottom rule */
+  --grid: #ebe2c6;
+  --axis: #b8ad8c;
+  --accent: #2c47ca; /* royal blue */
+  --accent-ink: #fffbef;
+  --gold: #fce79a;
+  --series-1: #2c47ca;
+  --series-2: #c2561f;
   --good: #0aac23;
   --warn: #fbb315;
   --serious: #f18a59;
@@ -22,52 +26,56 @@
   --critical-ink: #b42324;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #0b0b0b;
-    --surface: #191919;
-    --surface-2: #232323;
-    --ink: #efefef;
-    --ink-2: #9c9c9c;
-    --border: rgba(255, 255, 255, 0.1);
-    --grid: #303030;
-    --axis: #474747;
-    --accent: #338ced;
-    --accent-ink: #0b0b0b;
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --good-ink: #53c556;
-    --critical-ink: #ff8a8a;
-  }
-}
-
 @theme inline {
   --color-page: var(--page);
+  --color-cream: var(--cream);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-line: var(--border);
+  --color-rule: var(--rule);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-gold: var(--gold);
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-serious: var(--serious);
   --color-critical: var(--critical);
   --color-good-ink: var(--good-ink);
   --color-critical-ink: var(--critical-ink);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-body), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-heading), Georgia, "Times New Roman", serif;
 }
 
 body {
   background: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 1.0625rem;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.005em;
 }
 
 .tabular {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Halftone dot texture, as in the print-style hero artwork */
+.halftone {
+  background-image: radial-gradient(circle, rgba(16, 24, 110, 0.2) 1.05px, transparent 1.45px);
+  background-size: 5px 5px;
+}
+
+.hero-sky {
+  background:
+    radial-gradient(120% 90% at 100% 0%, #3d56c9 0%, rgba(74, 96, 198, 0.75) 28%, rgba(120, 128, 170, 0.35) 52%, transparent 72%),
+    linear-gradient(180deg, #a9a593 0%, #cfc08f 30%, #f1d98c 58%, #fce79a 80%, #f7dc86 100%);
 }
 
 input[type="number"]::-webkit-inner-spin-button,
@@ -78,4 +86,16 @@ input[type="number"]::-webkit-outer-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+[id] {
+  scroll-margin-top: 5.5rem;
 }

@@ -163,7 +163,7 @@ export function FraudScanner() {
             <Button onClick={loadSample} disabled={loading}>
               Try sample data
             </Button>
-            <Button onClick={() => downloadText("fi-visor-template.csv", "date,vendor,amount,invoice_id\n2026-01-15,Example Supplier,1250.00,INV-1001\n")}>
+            <Button onClick={() => downloadText("fivisor-template.csv", "date,vendor,amount,invoice_id\n2026-01-15,Example Supplier,1250.00,INV-1001\n")}>
               Download template
             </Button>
           </div>
@@ -289,7 +289,7 @@ export function FraudScanner() {
           <div className="grid gap-4 lg:grid-cols-3">
             <Card>
               <p className="text-sm text-ink-2">Ledger risk score</p>
-              <p className="text-5xl font-semibold tracking-tight">
+              <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">
                 {result.riskScore}
                 <span className="text-xl font-normal text-ink-2"> / 100</span>
               </p>
@@ -432,7 +432,7 @@ export function FraudScanner() {
                 <Button
                   variant="primary"
                   disabled={visible.length === 0}
-                  onClick={() => downloadText("fi-visor-flagged.csv", flaggedToCsv(visible, data!.headers))}
+                  onClick={() => downloadText("fivisor-flagged.csv", flaggedToCsv(visible, data!.headers))}
                 >
                   Export CSV
                 </Button>

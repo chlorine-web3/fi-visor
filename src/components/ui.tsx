@@ -3,14 +3,14 @@ import type { ReactNode } from "react";
 export type Tone = "good" | "warn" | "serious" | "bad" | "neutral";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-line bg-surface p-5 shadow-sm ${className}`}>{children}</section>;
+  return <section className={`rounded-lg border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(26,33,96,0.06)] ${className}`}>{children}</section>;
 }
 
 export function PageHeader({ title, lead }: { title: string; lead: ReactNode }) {
   return (
     <div className="mb-6 space-y-2">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-      <p className="max-w-3xl text-ink-2">{lead}</p>
+      <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1>
+      <p className="max-w-3xl text-lg text-ink-2">{lead}</p>
     </div>
   );
 }
@@ -92,11 +92,11 @@ export function Button({
   disabled?: boolean;
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-1.5 font-display text-base font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
   const styles =
     variant === "primary"
-      ? "bg-accent text-accent-ink hover:opacity-90"
-      : "border border-line bg-surface text-ink hover:bg-surface-2";
+      ? "bg-ink text-cream hover:bg-accent"
+      : "border border-ink/40 bg-surface text-ink hover:bg-surface-2";
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${styles}`}>
       {children}

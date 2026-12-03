@@ -93,7 +93,7 @@ export function StartupAnalyzer() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="text-sm text-ink-2">Financial health score</p>
-                  <p className="text-5xl font-semibold tracking-tight">
+                  <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">
                     {result.score ?? "—"}
                     <span className="text-xl font-normal text-ink-2"> / 100</span>
                   </p>
@@ -122,7 +122,7 @@ export function StartupAnalyzer() {
                     <p className="text-sm text-ink-2">{m.label}</p>
                     {m.status !== "na" && <StatusBadge tone={statusTone(m.status)}>{STATUS_TEXT[m.status]}</StatusBadge>}
                   </div>
-                  <p className="mt-1 text-2xl font-semibold">{formatMetric(m)}</p>
+                  <p className="mt-1 font-display text-3xl font-semibold [font-variant-numeric:lining-nums]">{formatMetric(m)}</p>
                   <p className="mt-2 text-xs text-ink-2">{m.explain}</p>
                   <p className="mt-1 text-xs text-ink-2">
                     <span className="font-medium text-ink">Benchmark:</span> {m.benchmark}

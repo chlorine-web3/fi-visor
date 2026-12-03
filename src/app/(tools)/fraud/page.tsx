@@ -12,7 +12,7 @@ export default function FraudPage() {
     <>
       <PageHeader
         title="Transaction fraud scan"
-        lead="Upload a ledger, expense report or payments export. Fi-Visor runs the forensic-accounting tests auditors use to decide which transactions to examine first."
+        lead="Upload a ledger, expense report or payments export. Fivisor runs the forensic-accounting tests auditors use to decide which transactions to examine first."
       />
       <FraudScanner />
     </>
