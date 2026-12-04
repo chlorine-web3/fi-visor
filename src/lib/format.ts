@@ -18,7 +18,7 @@ export function fmtMoney(v: number | null | undefined, opts: { compact?: boolean
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    maximumFractionDigits: abs >= 100 ? 0 : 2,
+    maximumFractionDigits: abs >= 100 || v === 0 ? 0 : 2,
   }).format(v);
 }
 

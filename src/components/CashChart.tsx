@@ -63,13 +63,13 @@ export function CashChart({ points }: { points: ProjectionPoint[] }) {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} strokeWidth="1" />
-            <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--ink-2)" className="tabular">
+            <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="13" fill="var(--ink-2)" className="tabular">
               {fmtMoney(t, { compact: true })}
             </text>
           </g>
         ))}
         {monthTicks.map((m) => (
-          <text key={m} x={x(m)} y={H - M.bottom + 18} textAnchor="middle" fontSize="11" fill="var(--ink-2)" className="tabular">
+          <text key={m} x={x(m)} y={H - M.bottom + 18} textAnchor="middle" fontSize="13" fill="var(--ink-2)" className="tabular">
             {m === 0 ? "Now" : `M${m}`}
           </text>
         ))}

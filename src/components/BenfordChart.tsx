@@ -53,7 +53,7 @@ export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
           {ticks.map((t) => (
             <g key={t}>
               <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--axis)" : "var(--grid)"} strokeWidth="1" />
-              <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--ink-2)" className="tabular">
+              <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="13" fill="var(--ink-2)" className="tabular">
                 {Math.round(t * 100)}%
               </text>
             </g>
@@ -62,7 +62,7 @@ export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
             <g key={d.digit}>
               {hover === i && <rect x={M.left + band * i} y={M.top} width={band} height={ih} fill="var(--surface-2)" />}
               <path d={barPath(x(i) - barW / 2, y(d.observed), barW, y(0) - y(d.observed))} fill="var(--series-1)" />
-              <text x={x(i)} y={H - M.bottom + 18} textAnchor="middle" fontSize="12" fill="var(--ink-2)">
+              <text x={x(i)} y={H - M.bottom + 18} textAnchor="middle" fontSize="14" fill="var(--ink-2)">
                 {d.digit}
               </text>
             </g>
@@ -84,7 +84,7 @@ export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
               onMouseMove={() => setHover(i)}
             />
           ))}
-          <text x={M.left + iw / 2} y={H - 2} textAnchor="middle" fontSize="11" fill="var(--ink-2)">
+          <text x={M.left + iw / 2} y={H - 2} textAnchor="middle" fontSize="13" fill="var(--ink-2)">
             First digit
           </text>
         </svg>

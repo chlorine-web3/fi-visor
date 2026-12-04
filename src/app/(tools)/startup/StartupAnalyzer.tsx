@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CashChart } from "@/components/CashChart";
-import { Button, Card, ErrorList, NumberField, ScoreMeter, StatusBadge, StatusIcon, toNumber, type Tone } from "@/components/ui";
+import { Button, Card, ErrorList, NumberField, ScoreMeter, StatusBadge, StatusIcon, fmtInput, toNumber, type Tone } from "@/components/ui";
 import { fmtMoney, fmtMonths, fmtPct, fmtRatio } from "@/lib/format";
 import { analyzeStartup, PROJECTION_MONTHS, SAMPLE_STARTUP, validateStartupInputs, type Metric, type StartupInputs, type Status } from "@/lib/startup";
 
@@ -21,7 +21,7 @@ const FIELDS: { key: keyof StartupInputs; label: string; prefix?: string; suffix
 ];
 
 const toForm = (i: StartupInputs): Form =>
-  Object.fromEntries(Object.entries(i).map(([k, v]) => [k, String(v)])) as Form;
+  Object.fromEntries(Object.entries(i).map(([k, v]) => [k, fmtInput(String(v))])) as Form;
 
 const EMPTY: Form = Object.fromEntries(FIELDS.map((f) => [f.key, ""])) as Form;
 
@@ -59,8 +59,8 @@ export function StartupAnalyzer() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
       <Card className="h-fit">
         <form className="space-y-4" onSubmit={(e) => e.preventDefault()} aria-label="Startup metrics">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold">Company metrics</h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
+            <h2 className="whitespace-nowrap text-2xl font-semibold">Company metrics</h2>
             <div className="flex gap-2">
               <Button onClick={() => setForm(toForm(SAMPLE_STARTUP))}>Example</Button>
               <Button onClick={() => setForm(EMPTY)}>Clear</Button>
@@ -132,7 +132,7 @@ export function StartupAnalyzer() {
             </div>
 
             <Card>
-              <h2 className="font-semibold">Projected cash balance</h2>
+              <h2 className="text-2xl font-semibold">Projected cash balance</h2>
               <p className="mb-3 text-sm text-ink-2">
                 Next {PROJECTION_MONTHS} months, assuming revenue keeps growing {fmtPct(inputs.growthMoM)} per month and expenses stay flat
                 at {fmtMoney(inputs.monthlyExpenses)}.{" "}

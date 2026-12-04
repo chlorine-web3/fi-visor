@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Card, ErrorList, StatusBadge, StatusIcon, toNumber, type Tone } from "@/components/ui";
+import { Button, Card, ErrorList, StatusBadge, StatusIcon, fmtInput, toNumber, type Tone } from "@/components/ui";
 import { fmtNumber } from "@/lib/format";
 import {
   altmanZ2,
@@ -19,7 +19,7 @@ import {
 
 type YearForm = Record<keyof YearFigures, string>;
 
-const toForm = (y: YearFigures): YearForm => Object.fromEntries(FIELD_ORDER.map((k) => [k, String(y[k])])) as YearForm;
+const toForm = (y: YearFigures): YearForm => Object.fromEntries(FIELD_ORDER.map((k) => [k, fmtInput(String(y[k]))])) as YearForm;
 const emptyForm = (): YearForm => Object.fromEntries(FIELD_ORDER.map((k) => [k, ""])) as YearForm;
 const fromForm = (f: YearForm): YearFigures => Object.fromEntries(FIELD_ORDER.map((k) => [k, toNumber(f[k])])) as unknown as YearFigures;
 
@@ -59,7 +59,7 @@ export function StatementAnalyzer() {
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-semibold">Financial statements</h2>
+            <h2 className="text-2xl font-semibold">Financial statements</h2>
             <p className="text-sm text-ink-2">Two consecutive fiscal years, same currency. Results update as you type.</p>
           </div>
           <div className="flex gap-2">
@@ -113,6 +113,7 @@ export function StatementAnalyzer() {
                           const v = e.target.value;
                           set((s) => ({ ...s, [k]: v }));
                         }}
+                        onBlur={() => set((s) => ({ ...s, [k]: fmtInput(s[k]) }))}
                         className="tabular w-full rounded-md border border-line bg-surface px-2.5 py-1.5 text-right"
                       />
                     </td>
@@ -180,7 +181,7 @@ export function StatementAnalyzer() {
             </div>
 
             <Card>
-              <h2 className="mb-3 font-semibold">Red flags</h2>
+              <h2 className="mb-3 text-2xl font-semibold">Red flags</h2>
               {result.flags.length === 0 ? (
                 <p className="flex items-center gap-2 text-sm">
                   <StatusIcon tone="good" size={14} /> No statement-level red flags found.
@@ -200,7 +201,7 @@ export function StatementAnalyzer() {
             </Card>
 
             <Card>
-              <h2 className="mb-1 font-semibold">Beneish indices</h2>
+              <h2 className="mb-1 text-2xl font-semibold">Beneish indices</h2>
               <p className="mb-3 text-sm text-ink-2">
                 Compared with the average values Beneish (1999) found for manipulating and non-manipulating companies.
               </p>

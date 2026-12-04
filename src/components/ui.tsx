@@ -150,8 +150,9 @@ export function NumberField({
           autoComplete="off"
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onBlur={() => onChange(fmtInput(value))}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="tabular w-full min-w-0 bg-transparent px-3 py-2 text-sm outline-none"
+          className="tabular w-full min-w-0 bg-transparent px-3 py-2 outline-none"
         />
         {suffix && <span className="whitespace-nowrap pr-3 text-sm text-ink-2">{suffix}</span>}
       </div>
@@ -170,6 +171,12 @@ export function toNumber(s: string): number {
   if (cleaned === "" || cleaned === "-" || cleaned === ".") return Number.NaN;
   if (!/^-?\d*\.?\d*$/.test(cleaned)) return Number.NaN;
   return Number(cleaned);
+}
+
+/** Re-display a typed number with thousands separators ("2400000" → "2,400,000"); leaves invalid text untouched. */
+export function fmtInput(s: string): string {
+  const n = toNumber(s);
+  return Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 10 }) : s;
 }
 
 export function downloadText(filename: string, text: string, mime = "text/csv;charset=utf-8") {

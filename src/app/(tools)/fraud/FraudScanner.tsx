@@ -190,7 +190,7 @@ export function FraudScanner() {
       {data && (
         <Card>
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-semibold">Columns &amp; settings</h2>
+            <h2 className="text-2xl font-semibold">Columns &amp; settings</h2>
             <p className="text-sm text-ink-2">
               {data.name} · {fmtNumber(data.rows.length, 0)} rows
               {data.parseWarnings > 0 && ` · ${data.parseWarnings} row(s) with formatting issues (e.g. missing or extra fields)`}
@@ -309,7 +309,7 @@ export function FraudScanner() {
               </dl>
             </Card>
             <Card className="lg:col-span-2">
-              <h2 className="mb-3 font-semibold">Tests</h2>
+              <h2 className="mb-3 text-2xl font-semibold">Tests</h2>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {(Object.keys(TEST_LABELS) as TestKey[]).map((k) => {
                   const n = result.counts[k];
@@ -361,7 +361,7 @@ export function FraudScanner() {
           <Card>
             <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="font-semibold">Benford&apos;s Law — first digit</h2>
+                <h2 className="text-2xl font-semibold">Benford&apos;s Law — first digit</h2>
                 <p className="max-w-2xl text-sm text-ink-2">
                   In naturally occurring financial data, about 30% of amounts start with 1 and under 5% start with 9. People inventing
                   numbers rarely reproduce this pattern.
@@ -421,7 +421,7 @@ export function FraudScanner() {
           <Card>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-semibold">Flagged transactions</h2>
+                <h2 className="text-2xl font-semibold">Flagged transactions</h2>
                 <p className="text-sm text-ink-2">
                   {filter === "all" ? "All flags" : TEST_LABELS[filter]} · {fmtNumber(visible.length, 0)} row(s), highest risk first
                   {visible.length > TABLE_LIMIT && ` · showing first ${TABLE_LIMIT}`}
@@ -462,7 +462,7 @@ export function FraudScanner() {
                         {mapping.date && <td className="tabular whitespace-nowrap px-3 py-2">{f.tx.raw[mapping.date]}</td>}
                         {mapping.vendor && <td className="px-3 py-2">{f.tx.vendor}</td>}
                         {mapping.ref && <td className="px-3 py-2">{f.tx.ref}</td>}
-                        <td className="tabular whitespace-nowrap px-3 py-2 text-right">{fmtNumber(f.tx.amount, 2)}</td>
+                        <td className="tabular whitespace-nowrap px-3 py-2 text-right">{f.tx.amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td className="px-3 py-2">
                           <ul className="space-y-1">
                             {f.flags.map((fl) => (
