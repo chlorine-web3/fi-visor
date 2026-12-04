@@ -95,7 +95,7 @@ export function Button({
   disabled?: boolean;
 }) {
   const base =
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-1.5 font-display text-base font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+    "btn-step inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-1.5 font-display text-base font-semibold tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
   const styles =
     variant === "primary"
       ? "bg-ink text-cream hover:bg-accent"

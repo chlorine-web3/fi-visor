@@ -80,6 +80,13 @@ const en = {
     demoTitle: "Try it with your own figures",
     demoLead: "Each tool opens with example data, so you can explore before entering your own.",
     openDemo: "Open tool",
+    panel: {
+      label: "Example result",
+      title: "Startup Health Check",
+      open: "Open the analyzer",
+    },
+    statement: "Every number leaves a trail.",
+    statementText: "Fivisor follows it, from monthly burn to the first digit of every payment.",
     demos: {
       startup:
         "Runway, net burn, burn multiple, LTV:CAC, CAC payback and the Rule of 40, with a 0–100 health score and a 36-month cash projection.",
@@ -367,6 +374,13 @@ const id: Dict = {
     demoTitle: "Coba dengan angka Anda sendiri",
     demoLead: "Setiap alat terbuka dengan data contoh, jadi Anda bisa menjelajah sebelum memasukkan angka sendiri.",
     openDemo: "Buka alat",
+    panel: {
+      label: "Contoh hasil",
+      title: "Cek Kesehatan Startup",
+      open: "Buka analisis",
+    },
+    statement: "Setiap angka meninggalkan jejak.",
+    statementText: "Fivisor menelusurinya, dari burn bulanan sampai digit pertama setiap pembayaran.",
     demos: {
       startup:
         "Runway, net burn, burn multiple, LTV:CAC, payback CAC dan Rule of 40, dengan skor kesehatan 0–100 dan proyeksi kas 36 bulan.",

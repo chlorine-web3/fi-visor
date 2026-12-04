@@ -86,9 +86,7 @@ export function SiteHeader() {
                 <Link
                   href={l.href}
                   aria-current={l.active ? "page" : undefined}
-                  className={`text-ink decoration-2 underline-offset-[6px] transition-colors hover:text-accent hover:underline ${
-                    l.active ? "underline decoration-accent" : ""
-                  }`}
+                  className="nav-link text-ink transition-colors hover:text-accent"
                 >
                   {l.label}
                 </Link>

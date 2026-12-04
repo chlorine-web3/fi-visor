@@ -7,7 +7,7 @@
  * the DOM, and a url(#…) reference that resolves into a hidden copy would not paint.
  */
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export const ART = {
   ink: "#1a2160",
@@ -215,7 +215,7 @@ export function StartupVignette({ id }: { id: string }) {
       {bars.map((h, i) => {
         const x = 52 + i * 40;
         return (
-          <g key={i}>
+          <g key={i} className="vg-bar" style={{ "--i": i } as CSSProperties}>
             <rect x={x} y={136 - h} width="26" height={h} fill={ART.blue} stroke={ART.ink} strokeWidth="1.2" />
             <rect x={x} y={136 - h} width="26" height={h} fill={`url(#${id}-gold)`} mask={`url(#${id}-litL)`} />
             <path d={`M${x + 9},${139 - h} V134 M${x + 17},${139 - h} V134`} stroke={ART.ink} strokeWidth="1" opacity="0.6" />
@@ -223,7 +223,7 @@ export function StartupVignette({ id }: { id: string }) {
           </g>
         );
       })}
-      <path d="M48,96 L104,82 L150,66 L196,40 L244,20" fill="none" stroke={ART.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M48,96 L104,82 L150,66 L196,40 L244,20" pathLength={1} className="vg-draw" fill="none" stroke={ART.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M232,18 L246,19 L241,32" fill="none" stroke={ART.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       {[[48, 96], [104, 82], [150, 66], [196, 40]].map(([x, y]) => (
         <circle key={x} cx={x} cy={y} r="4" fill={ART.gold} stroke={ART.ink} strokeWidth="1.5" />
@@ -251,7 +251,8 @@ export function FraudVignette({ id }: { id: string }) {
         ))}
         <line x1="138" x2="138" y1="38" y2="138" stroke={ART.ink} strokeOpacity="0.2" />
       </g>
-      {/* magnifier */}
+      {/* magnifier: slides in over the ledger while the card is hovered */}
+      <g className="vg-glass">
       <line x1="262" y1="128" x2="292" y2="152" stroke={ART.ink} strokeWidth="10" strokeLinecap="round" />
       <line x1="262" y1="128" x2="292" y2="152" stroke={ART.blue} strokeWidth="5" strokeLinecap="round" />
       <circle cx="226" cy="92" r="50" fill={ART.cream} stroke={ART.ink} strokeWidth="2" />
@@ -263,6 +264,7 @@ export function FraudVignette({ id }: { id: string }) {
       })}
       <path d={benford.map((p, i) => `${i ? "L" : "M"}${198.5 + i * 7},${116 - p * 1.5 - 4}`).join(" ")} fill="none" stroke="#c2561f" strokeWidth="1.6" />
       <line x1="192" x2="262" y1="117" y2="117" stroke={ART.ink} strokeWidth="1" />
+      </g>
     </VignetteFrame>
   );
 }
@@ -285,7 +287,8 @@ export function StatementsVignette({ id }: { id: string }) {
       <path d="M155,47 V128 M165,47 V128" stroke={ART.ink} strokeWidth="1" opacity="0.6" />
       <rect x="132" y="128" width="56" height="10" fill={ART.blue} stroke={ART.ink} strokeWidth="1.3" />
       <rect x="140" y="38" width="40" height="7" fill={ART.blue} stroke={ART.ink} strokeWidth="1.3" />
-      {/* tilted beam */}
+      {/* tilted beam: tips from level while the card is hovered */}
+      <g className="vg-beam">
       <g transform="rotate(-7 160 34)">
         <rect x="62" y="31" width="196" height="6" rx="3" fill={ART.ink} />
         <circle cx="160" cy="34" r="7" fill={ART.gold} stroke={ART.ink} strokeWidth="1.5" />
@@ -294,6 +297,7 @@ export function StatementsVignette({ id }: { id: string }) {
         <path d="M224,92 H276 Q272,102 250,102 Q228,102 224,92 Z" fill={ART.blue} stroke={ART.ink} strokeWidth="1.3" />
         {doc(47, 34)}
         {doc(227, 34)}
+      </g>
       </g>
     </VignetteFrame>
   );

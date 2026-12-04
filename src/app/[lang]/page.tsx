@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
+import { Arrow, HeroPanel } from "@/components/HeroPanel";
 import { Medallion, TempleArt, VIGNETTES } from "@/components/illustrations";
+import { EnterOnce, LettersAssemble } from "@/components/motion";
 import { pageLocale, pageMetadata, type LangParams } from "@/i18n/page";
 
 /** Citations stay in their original language; what each one is used for is translated (home.refUsed, same order). */
@@ -30,35 +33,55 @@ export default async function Home(props: LangParams) {
   return (
     <>
       {/* Hero */}
-      <section className="hero-sky relative isolate overflow-hidden border-b border-rule" aria-labelledby={`hero-title-${lang}`}>
+      <section
+        id={`hero-${lang}`}
+        data-enter=""
+        className="hero-sky relative isolate overflow-hidden border-b border-rule"
+        aria-labelledby={`hero-title-${lang}`}
+      >
+        <EnterOnce target={`hero-${lang}`} />
         <div className="halftone pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
         <Mountains />
         <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-14 sm:px-8 sm:pt-20 lg:min-h-[720px] lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-10 lg:pt-0">
           <div className="max-w-2xl self-center lg:py-20">
-            <h1 id={`hero-title-${lang}`} className="font-display text-[clamp(3.6rem,10vw,8.25rem)] font-semibold leading-[0.95] tracking-wide text-ink">
-              FIVISOR
+            <h1 id={`hero-title-${lang}`} className="font-display font-semibold text-ink">
+              <span className="e-mask text-[clamp(3.6rem,10vw,8.25rem)] leading-[0.95] tracking-wide">
+                <span className="e-line">FIVISOR</span>
+              </span>
+              <span className="e-mask mt-4 text-[clamp(1.55rem,3.2vw,2.6rem)] font-medium leading-tight">
+                <span className="e-line" style={{ "--d": "80ms" } as CSSProperties}>
+                  {h.tagline}
+                </span>
+              </span>
             </h1>
-            <p className="mt-5 font-display text-[clamp(1.55rem,3.2vw,2.6rem)] font-medium leading-tight text-ink">
-              {h.tagline}
+            <p className="e-up mt-6 max-w-xl text-xl leading-relaxed text-ink sm:text-[1.4rem]" style={{ "--d": "420ms" } as CSSProperties}>
+              {h.lead}
             </p>
-            <p className="mt-6 max-w-xl text-xl leading-relaxed text-ink sm:text-[1.4rem]">{h.lead}</p>
             <div className="mt-9 grid gap-3 min-[420px]:flex min-[420px]:flex-wrap">
               <Link
                 href={`#${t.anchors.demo}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-md bg-ink px-6 font-display text-lg font-semibold tracking-wide text-cream shadow-sm transition-colors hover:bg-accent"
+                className="btn-step e-up group inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-ink px-6 font-display text-lg font-semibold tracking-wide text-cream shadow-sm hover:bg-accent"
+                style={{ "--d": "480ms" } as CSSProperties}
               >
                 {h.ctaDemo}
+                <Arrow />
               </Link>
               <Link
                 href={`#${t.anchors.how}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-md border-2 border-ink bg-page/40 px-6 font-display text-lg font-semibold tracking-wide text-ink transition-colors hover:bg-ink hover:text-cream"
+                className="btn-step e-up inline-flex min-h-12 items-center justify-center rounded-md border-2 border-ink bg-page/40 px-6 font-display text-lg font-semibold tracking-wide text-ink hover:bg-ink hover:text-cream"
+                style={{ "--d": "540ms" } as CSSProperties}
               >
                 {h.ctaHow}
               </Link>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-[420px] self-end lg:max-w-none">
-            <TempleArt id={`temple-${lang}`} className="block h-auto w-full drop-shadow-[0_12px_24px_rgba(26,33,96,0.25)]" />
+          <div className="relative mx-auto w-full max-w-[420px] self-end lg:max-w-none">
+            <TempleArt id={`temple-${lang}`} className="e-settle block h-auto w-full drop-shadow-[0_12px_24px_rgba(26,33,96,0.25)]" />
+            <HeroPanel
+              lang={lang}
+              t={t}
+              className="e-settle relative z-10 -mt-28 mb-8 sm:mx-6 lg:absolute lg:bottom-20 lg:-left-24 lg:m-0 lg:w-[19.5rem] xl:-left-36"
+            />
           </div>
         </div>
       </section>
@@ -76,6 +99,21 @@ export default async function Home(props: LangParams) {
               <p className="mt-2 text-ink-2">{p.text}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Statement: the page's one scroll moment (letters-assemble) */}
+      <section className="statement-band relative isolate overflow-x-clip bg-ink text-cream" aria-labelledby={`statement-${lang}`}>
+        <div className="halftone-light pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
+        <div className="mx-auto flex min-h-[70svh] max-w-7xl flex-col justify-center px-4 py-24 sm:px-8 sm:py-32">
+          <div className="flex items-end justify-between gap-10">
+            <LettersAssemble id={`statement-${lang}`} text={h.statement} className="max-w-[14ch] text-gold" />
+            <BenfordMark className="mb-4 hidden w-72 shrink-0 lg:block xl:w-80" />
+          </div>
+          <div className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-xl text-xl leading-relaxed text-cream/85 sm:text-2xl">{h.statementText}</p>
+            <div className="meander-light h-3.5 w-full sm:w-64" aria-hidden="true" />
+          </div>
         </div>
       </section>
 
@@ -109,7 +147,7 @@ export default async function Home(props: LangParams) {
               <Link
                 key={d}
                 href={`/${lang}/${d}`}
-                className="group flex flex-col overflow-hidden rounded-lg border border-rule bg-surface shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:border-accent hover:shadow-md motion-safe:hover:-translate-y-0.5"
+                className="vg-card group flex flex-col overflow-hidden rounded-lg border border-rule bg-surface shadow-sm transition-[transform,border-color,box-shadow] duration-[180ms] ease-out hover:border-accent hover:shadow-[0_12px_24px_-8px_rgba(26,33,96,0.18)] motion-safe:hover:-translate-y-0.5"
               >
                 <div className="border-b border-rule/60">
                   <Art id={`vig-${d}-${lang}`} />
@@ -118,10 +156,8 @@ export default async function Home(props: LangParams) {
                   <h3 className="font-display text-2xl font-semibold group-hover:text-accent">{t.tools[d]}</h3>
                   <p className="mt-2 flex-1 text-ink-2">{h.demos[d]}</p>
                   <span className="mt-6 inline-flex items-center gap-1.5 font-display text-lg font-semibold text-accent">
-                    {h.openDemo}
-                    <span aria-hidden="true" className="transition-transform duration-200 motion-safe:group-hover:translate-x-1">
-                      →
-                    </span>
+                    <span className="link-draw">{h.openDemo}</span>
+                    <Arrow />
                   </span>
                 </div>
               </Link>
@@ -162,6 +198,35 @@ function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) 
       </p>
       <h2 className="mt-1 text-balance font-display text-[2.1rem] font-semibold leading-tight sm:text-5xl">{title}</h2>
     </div>
+  );
+}
+
+/** Benford's first-digit curve drawn as an engraved gold bar chart: the "trail" the statement speaks of. */
+function BenfordMark({ className = "" }: { className?: string }) {
+  const p = [30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
+  return (
+    <svg viewBox="0 0 280 200" className={className} aria-hidden="true">
+      <line x1="4" x2="276" y1="170" y2="170" stroke="#fce79a" strokeOpacity="0.6" />
+      {p.map((v, i) => {
+        const h = v * 5;
+        const x = 10 + i * 30;
+        return (
+          <g key={i}>
+            <rect x={x} y={170 - h} width="20" height={h} fill="#fce79a" fillOpacity={i === 0 ? 0.9 : 0.16} stroke="#fce79a" strokeOpacity="0.75" />
+            <text x={x + 10} y="192" textAnchor="middle" fill="#fce79a" fillOpacity="0.75" fontSize="15" fontFamily="var(--font-heading), serif">
+              {i + 1}
+            </text>
+          </g>
+        );
+      })}
+      <path
+        d={p.map((v, i) => `${i ? "L" : "M"}${20 + i * 30},${170 - v * 5 - 10}`).join(" ")}
+        fill="none"
+        stroke="#fce79a"
+        strokeWidth="1.5"
+        strokeDasharray="3 4"
+      />
+    </svg>
   );
 }
 
