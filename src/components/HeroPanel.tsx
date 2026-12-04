@@ -40,16 +40,16 @@ export function HeroPanel({ lang, t, className = "" }: { lang: Lang; t: Dict; cl
     <div
       role="group"
       aria-label={`${p.label}: ${p.title}`}
-      className={`hero-panel rounded-xl border border-ink/15 bg-surface/95 p-5 shadow-[0_18px_40px_-12px_rgba(26,33,96,0.35)] backdrop-blur-sm ${className}`}
+      className={`hero-panel rounded-xl border border-ink/15 bg-surface/95 p-5 short:p-4 shadow-[0_18px_40px_-12px_rgba(26,33,96,0.35)] backdrop-blur-sm ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         <p className="font-display text-xs font-bold uppercase tracking-[0.18em] text-accent">{p.label}</p>
         <span className="text-xs text-ink-2">{t.startup.scoreTitle}</span>
       </div>
-      <p className="mt-1 font-display text-xl font-semibold leading-tight">{p.title}</p>
+      <p className="mt-1 font-display text-xl font-semibold leading-tight short:text-lg">{p.title}</p>
 
-      <div className="mt-3 flex items-end justify-between gap-3">
-        <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">
+      <div className="mt-3 flex items-end justify-between gap-3 short:mt-2">
+        <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums] short:text-5xl">
           <CountUp value={score} />
           <span className="text-xl font-normal text-ink-2"> / 100</span>
         </p>
@@ -59,9 +59,9 @@ export function HeroPanel({ lang, t, className = "" }: { lang: Lang; t: Dict; cl
         <div className="hero-meter h-full origin-left rounded-full" style={{ width: `${score}%`, background: METER[scoreTone] }} />
       </div>
 
-      <dl className="mt-4 divide-y divide-line border-t border-line">
+      <dl className="mt-4 short:mt-3 divide-y divide-line border-t border-line">
         {metrics.map((m) => (
-          <div key={m.key} className="flex items-center justify-between gap-3 py-2 text-sm">
+          <div key={m.key} className="flex items-center justify-between gap-3 py-2 text-sm short:py-1">
             <dt className="flex items-center gap-2 text-ink-2">
               <StatusIcon tone={tone(m.status)} />
               {m.label}
@@ -71,7 +71,7 @@ export function HeroPanel({ lang, t, className = "" }: { lang: Lang; t: Dict; cl
         ))}
       </dl>
 
-      <Link href={`/${lang}/startup`} className="link-arrow mt-3 inline-flex min-h-11 items-center gap-1.5 font-display text-lg font-semibold text-accent">
+      <Link href={`/${lang}/startup`} className="link-arrow mt-3 short:mt-1 inline-flex min-h-11 items-center gap-1.5 font-display text-lg font-semibold text-accent">
         <span className="link-draw">{p.open}</span>
         <Arrow />
       </Link>

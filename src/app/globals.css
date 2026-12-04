@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Desktop windows with little height (a laptop with browser bars): the hero tightens to fit. */
+@custom-variant short (@media (min-width: 1024px) and (max-height: 760px));
+
 /* Fivisor — classical parchment & royal-blue theme */
 :root {
   color-scheme: light;

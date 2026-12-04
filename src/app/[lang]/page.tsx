@@ -42,22 +42,22 @@ export default async function Home(props: LangParams) {
         <EnterOnce target={`hero-${lang}`} />
         <div className="halftone pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
         <Mountains />
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-14 sm:px-8 sm:pt-20 lg:min-h-[720px] lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-10 lg:pt-0">
-          <div className="max-w-2xl self-center lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-14 sm:px-8 sm:pt-20 lg:min-h-[max(28rem,calc(100svh-84px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-10 lg:pt-0">
+          <div className="max-w-2xl self-center lg:py-10">
             <h1 id={`hero-title-${lang}`} className="font-display font-semibold text-ink">
-              <span className="e-mask text-[clamp(3.6rem,10vw,8.25rem)] leading-[0.95] tracking-wide">
+              <span className="e-mask text-[clamp(3.6rem,10vw,8.25rem)] leading-[0.95] tracking-wide lg:text-[clamp(4.5rem,min(10vw,16svh),8.25rem)]">
                 <span className="e-line">FIVISOR</span>
               </span>
-              <span className="e-mask mt-4 text-[clamp(1.55rem,3.2vw,2.6rem)] font-medium leading-tight">
+              <span className="e-mask mt-4 text-[clamp(1.55rem,3.2vw,2.6rem)] font-medium leading-tight lg:mt-[min(1rem,2svh)] lg:text-[clamp(1.6rem,min(3.2vw,5.4svh),2.6rem)]">
                 <span className="e-line" style={{ "--d": "80ms" } as CSSProperties}>
                   {h.tagline}
                 </span>
               </span>
             </h1>
-            <p className="e-up mt-6 max-w-xl text-xl leading-relaxed text-ink sm:text-[1.4rem]" style={{ "--d": "420ms" } as CSSProperties}>
+            <p className="e-up mt-6 max-w-xl text-xl leading-relaxed text-ink sm:text-[1.4rem] lg:mt-[min(1.5rem,3svh)] lg:text-[clamp(1.15rem,3svh,1.4rem)]" style={{ "--d": "420ms" } as CSSProperties}>
               {h.lead}
             </p>
-            <div className="mt-9 grid gap-3 min-[420px]:flex min-[420px]:flex-wrap">
+            <div className="mt-9 grid gap-3 min-[420px]:flex min-[420px]:flex-wrap lg:mt-[min(2.25rem,4.5svh)]">
               <Link
                 href={`#${t.anchors.demo}`}
                 className="btn-step e-up group inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-ink px-6 font-display text-lg font-semibold tracking-wide text-cream shadow-sm hover:bg-accent"
@@ -76,11 +76,14 @@ export default async function Home(props: LangParams) {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-[420px] self-end lg:max-w-none">
-            <TempleArt id={`temple-${lang}`} className="e-settle block h-auto w-full drop-shadow-[0_12px_24px_rgba(26,33,96,0.25)]" />
+            <TempleArt
+              id={`temple-${lang}`}
+              className="e-settle block h-auto w-full drop-shadow-[0_12px_24px_rgba(26,33,96,0.25)] lg:ml-auto lg:max-w-[calc((100svh-7.5rem)*0.915)]"
+            />
             <HeroPanel
               lang={lang}
               t={t}
-              className="e-settle relative z-10 -mt-28 mb-8 sm:mx-6 lg:absolute lg:bottom-20 lg:-left-24 lg:m-0 lg:w-[19.5rem] xl:-left-36"
+              className="e-settle relative z-10 -mt-28 mb-8 sm:mx-6 lg:absolute lg:bottom-[clamp(2rem,9svh,5rem)] lg:left-0 lg:m-0 lg:w-[19rem] xl:-left-28"
             />
           </div>
         </div>
