@@ -6,11 +6,14 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <section className={`rounded-lg border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(26,33,96,0.06)] ${className}`}>{children}</section>;
 }
 
-export function PageHeader({ title, lead }: { title: string; lead: ReactNode }) {
+export function PageHeader({ title, lead, icon }: { title: string; lead: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="mb-6 space-y-2">
-      <h1 className="text-balance font-display text-[2.1rem] font-semibold leading-tight sm:text-5xl">{title}</h1>
-      <p className="max-w-3xl text-lg text-ink-2">{lead}</p>
+    <div className="mb-6 flex items-start gap-4 sm:gap-5">
+      {icon}
+      <div className="min-w-0 space-y-2">
+        <h1 className="text-balance font-display text-[2.1rem] font-semibold leading-tight sm:text-5xl">{title}</h1>
+        <p className="max-w-3xl text-lg text-ink-2">{lead}</p>
+      </div>
     </div>
   );
 }

@@ -37,6 +37,14 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     metadataBase: new URL("https://fi-visor.vercel.app"),
     title: { default: t.siteTitle, template: "%s · Fivisor" },
     description: t.siteDescription,
+    openGraph: {
+      type: "website",
+      siteName: "Fivisor",
+      title: t.siteTitle,
+      description: t.siteDescription,
+      locale: lang === "id" ? "id_ID" : "en_US",
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -62,7 +70,8 @@ export default async function RootLayout({ children, params }: Props) {
           <main id={`main-${lang}`} className="flex-1">
             {children}
           </main>
-          <footer className="border-t border-rule bg-cream">
+          <div className="meander h-3.5 bg-cream" aria-hidden="true" />
+          <footer className="bg-cream">
             <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-ink-2 sm:flex-row sm:items-start sm:justify-between sm:px-8">
               <div className="flex items-center gap-2 text-ink">
                 <ColumnLogo className="h-7 w-7" />

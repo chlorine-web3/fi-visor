@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { Medallion, TempleArt, VIGNETTES } from "@/components/illustrations";
 import { pageLocale, pageMetadata, type LangParams } from "@/i18n/page";
 
 /** Citations stay in their original language; what each one is used for is translated (home.refUsed, same order). */
@@ -32,16 +32,9 @@ export default async function Home(props: LangParams) {
       {/* Hero */}
       <section className="hero-sky relative isolate overflow-hidden border-b border-rule" aria-labelledby={`hero-title-${lang}`}>
         <div className="halftone pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
-        <div
-          className="pointer-events-none absolute bottom-0 right-0 top-0 -z-10 aspect-[560/782] max-w-full opacity-30 sm:opacity-100"
-          style={{ maskImage: "linear-gradient(to right, transparent 0%, #000 30%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, #000 30%)" }}
-          aria-hidden="true"
-        >
-          <Image src="/hero-temple.webp" alt="" fill preload sizes="(min-width: 640px) 560px, 100vw" className="object-cover object-bottom" />
-        </div>
         <Mountains />
-        <div className="mx-auto flex min-h-[calc(100svh-4.1rem)] max-w-7xl flex-col justify-center px-4 pb-32 pt-16 sm:px-8 sm:py-20 lg:min-h-[760px]">
-          <div className="max-w-2xl">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-14 sm:px-8 sm:pt-20 lg:min-h-[720px] lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-10 lg:pt-0">
+          <div className="max-w-2xl self-center lg:py-20">
             <h1 id={`hero-title-${lang}`} className="font-display text-[clamp(3.6rem,10vw,8.25rem)] font-semibold leading-[0.95] tracking-wide text-ink">
               FIVISOR
             </h1>
@@ -64,16 +57,21 @@ export default async function Home(props: LangParams) {
               </Link>
             </div>
           </div>
+          <div className="mx-auto w-full max-w-[420px] self-end lg:max-w-none">
+            <TempleArt id={`temple-${lang}`} className="block h-auto w-full drop-shadow-[0_12px_24px_rgba(26,33,96,0.25)]" />
+          </div>
         </div>
       </section>
+      <div className="meander h-3.5 bg-cream" aria-hidden="true" />
 
       {/* About */}
       <section id={t.anchors.about} className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
         <SectionHeading eyebrow={t.nav.about} title={h.aboutTitle} />
         <p className="max-w-3xl text-xl leading-relaxed text-ink-2">{h.aboutText}</p>
         <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-rule bg-rule sm:mt-12 md:grid-cols-3">
-          {h.pillars.map((p) => (
+          {h.pillars.map((p, i) => (
             <div key={p.title} className="bg-surface p-6 sm:p-7">
+              <Medallion kind={DEMOS[i]} className="mb-4 h-14 w-14" />
               <h3 className="font-display text-2xl font-semibold">{p.title}</h3>
               <p className="mt-2 text-ink-2">{p.text}</p>
             </div>
@@ -87,11 +85,12 @@ export default async function Home(props: LangParams) {
           <SectionHeading eyebrow={t.nav.how} title={h.howTitle} />
           <ol className="grid gap-10 md:grid-cols-3">
             {h.steps.map((s, i) => (
-              <li key={s.title}>
-                <span className="font-display text-5xl font-semibold text-accent" aria-hidden="true">
+              <li key={s.title} className="relative">
+                <span className="flex items-center gap-4 font-display text-5xl font-semibold text-accent" aria-hidden="true">
                   {NUMERALS[i]}
+                  <span className="h-px flex-1 bg-rule/60" />
                 </span>
-                <h3 className="mt-2 font-display text-2xl font-semibold">{s.title}</h3>
+                <h3 className="mt-3 font-display text-2xl font-semibold">{s.title}</h3>
                 <p className="mt-2 text-ink-2">{s.text}</p>
               </li>
             ))}
@@ -103,20 +102,31 @@ export default async function Home(props: LangParams) {
       <section id={t.anchors.demo} className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
         <SectionHeading eyebrow={t.nav.demo} title={h.demoTitle} />
         <p className="-mt-4 mb-10 max-w-3xl text-lg text-ink-2">{h.demoLead}</p>
-        <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
-          {DEMOS.map((d) => (
-            <Link
-              key={d}
-              href={`/${lang}/${d}`}
-              className="group flex flex-col rounded-lg border border-rule bg-surface p-6 shadow-sm transition-[transform,border-color,box-shadow] hover:border-accent hover:shadow-md motion-safe:hover:-translate-y-0.5 sm:p-7"
-            >
-              <h3 className="font-display text-2xl font-semibold group-hover:text-accent">{t.tools[d]}</h3>
-              <p className="mt-2 flex-1 text-ink-2">{h.demos[d]}</p>
-              <span className="mt-6 font-display text-lg font-semibold text-accent">
-                {h.openDemo} <span aria-hidden="true">→</span>
-              </span>
-            </Link>
-          ))}
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-3">
+          {DEMOS.map((d) => {
+            const Art = VIGNETTES[d];
+            return (
+              <Link
+                key={d}
+                href={`/${lang}/${d}`}
+                className="group flex flex-col overflow-hidden rounded-lg border border-rule bg-surface shadow-sm transition-[transform,border-color,box-shadow] duration-200 hover:border-accent hover:shadow-md motion-safe:hover:-translate-y-0.5"
+              >
+                <div className="border-b border-rule/60">
+                  <Art id={`vig-${d}-${lang}`} />
+                </div>
+                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <h3 className="font-display text-2xl font-semibold group-hover:text-accent">{t.tools[d]}</h3>
+                  <p className="mt-2 flex-1 text-ink-2">{h.demos[d]}</p>
+                  <span className="mt-6 inline-flex items-center gap-1.5 font-display text-lg font-semibold text-accent">
+                    {h.openDemo}
+                    <span aria-hidden="true" className="transition-transform duration-200 motion-safe:group-hover:translate-x-1">
+                      →
+                    </span>
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -146,7 +156,10 @@ export default async function Home(props: LangParams) {
 function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="mb-8">
-      <p className="font-display text-base font-semibold uppercase tracking-[0.2em] text-accent sm:text-lg">{eyebrow}</p>
+      <p className="flex items-center gap-3 font-display text-base font-semibold uppercase tracking-[0.2em] text-accent sm:text-lg">
+        <span className="h-px w-8 bg-accent" aria-hidden="true" />
+        {eyebrow}
+      </p>
       <h2 className="mt-1 text-balance font-display text-[2.1rem] font-semibold leading-tight sm:text-5xl">{title}</h2>
     </div>
   );

@@ -34,7 +34,9 @@ src/
   app/[lang]/     Next.js App Router pages, one copy per language: home and the tools in (tools)/
   proxy.ts        Redirects paths without a language prefix (/fraud → /id/fraud)
   i18n/           Supported languages, language detection and the interface text (dictionaries.ts)
-  components/     UI primitives, header and SVG charts
+  components/     UI primitives, header, SVG charts and illustrations (illustrations.tsx)
+  app/[lang]/opengraph-image.tsx  Share image for each language, rendered at build time
+assets/fonts/     Cormorant Garamond and Crimson Pro for the share image (SIL Open Font License, see the OFL files)
   lib/            Analysis engines (pure TypeScript, unit-tested)
     startup.ts      startup metrics and projection
     fraud.ts        CSV ingestion and fraud tests

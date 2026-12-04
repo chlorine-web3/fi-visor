@@ -80,6 +80,14 @@ h3 {
   background-size: 5px 5px;
 }
 
+/* Greek-key (meander) band used as an ornamental rule */
+.meander {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14' fill='none' stroke='%231a2160' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M0 13.25H20M3 13.25V1H17V9.5H7V5H12.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+  opacity: 0.85;
+}
+
 .hero-sky {
   background:
     radial-gradient(120% 90% at 100% 0%, #3d56c9 0%, rgba(74, 96, 198, 0.75) 28%, rgba(120, 128, 170, 0.35) 52%, transparent 72%),
