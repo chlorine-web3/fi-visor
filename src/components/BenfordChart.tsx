@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDict } from "@/components/LangProvider";
 import type { BenfordDigit } from "@/lib/fraud";
 
 const W = 640;
@@ -15,6 +16,7 @@ function barPath(x: number, y: number, w: number, h: number): string {
 }
 
 export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
+  const c = useDict().chart;
   const [hover, setHover] = useState<number | null>(null);
   const maxP = Math.max(...digits.map((d) => Math.max(d.observed, d.expected)), 0.1);
   const yMax = Math.ceil(maxP * 10) / 10; // round up to next 10%
@@ -32,14 +34,14 @@ export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
     <figure className="space-y-2">
       <div className="flex flex-wrap gap-4 text-xs text-ink-2" aria-hidden="true">
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "var(--series-1)" }} /> Observed
+          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "var(--series-1)" }} /> {c.observed}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <svg width="18" height="10">
             <line x1="0" y1="5" x2="18" y2="5" stroke="var(--series-2)" strokeWidth="2" />
             <circle cx="9" cy="5" r="3.5" fill="var(--series-2)" stroke="var(--surface)" strokeWidth="1.5" />
           </svg>
-          Benford expected
+          {c.expected}
         </span>
       </div>
       <div className="relative">
@@ -47,7 +49,7 @@ export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
           viewBox={`0 0 ${W} ${H}`}
           className="h-auto w-full"
           role="img"
-          aria-label="First-digit distribution: observed share of transactions for digits 1 to 9 compared with Benford's Law. Exact values are in the table below."
+          aria-label={c.benfordLabel}
           onMouseLeave={() => setHover(null)}
         >
           {ticks.map((t) => (
@@ -85,7 +87,7 @@ export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
             />
           ))}
           <text x={M.left + iw / 2} y={H - 2} textAnchor="middle" fontSize="13" fill="var(--ink-2)">
-            First digit
+            {c.firstDigit}
           </text>
         </svg>
         {h && hover !== null && (
@@ -97,17 +99,19 @@ export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
               transform: hover > 5 ? "translateX(calc(-100% - 12px))" : "translateX(12px)",
             }}
           >
-            <p className="mb-1 font-semibold">Digit {h.digit}</p>
+            <p className="mb-1 font-semibold">
+              {c.digit} {h.digit}
+            </p>
             <p className="tabular flex justify-between gap-4">
-              <span className="text-ink-2">Observed</span>
+              <span className="text-ink-2">{c.observed}</span>
               {(h.observed * 100).toFixed(1)}% ({h.count})
             </p>
             <p className="tabular flex justify-between gap-4">
-              <span className="text-ink-2">Expected</span>
+              <span className="text-ink-2">{c.expectedShort}</span>
               {(h.expected * 100).toFixed(1)}%
             </p>
             <p className="tabular flex justify-between gap-4">
-              <span className="text-ink-2">z-statistic</span>
+              <span className="text-ink-2">{c.zStat}</span>
               {h.z.toFixed(2)}
             </p>
           </div>

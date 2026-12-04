@@ -32,10 +32,10 @@ export function fmtPct(v: number | null | undefined, digits = 1): string {
   return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(v)}%`;
 }
 
-export function fmtMonths(v: number | null | undefined): string {
-  if (v === Infinity) return "Unlimited";
+export function fmtMonths(v: number | null | undefined, words: { unit: string; unlimited: string } = { unit: "mo", unlimited: "Unlimited" }): string {
+  if (v === Infinity) return words.unlimited;
   if (!isFiniteNumber(v)) return "—";
-  return `${fmtNumber(v, 1)} mo`;
+  return `${fmtNumber(v, 1)} ${words.unit}`;
 }
 
 export function fmtRatio(v: number | null | undefined, digits = 2): string {

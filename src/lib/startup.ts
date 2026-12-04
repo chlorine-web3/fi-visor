@@ -1,3 +1,5 @@
+import type { Lang } from "./lang";
+
 /**
  * Startup financial health analysis.
  * All monetary inputs are monthly figures in the same currency.
@@ -68,30 +70,146 @@ function tierLow(v: number | null, good: number, warn: number): Status {
   return "bad";
 }
 
-export function validateStartupInputs(i: StartupInputs): string[] {
+const FIELD_NAMES: Record<Lang, Record<"cash" | "monthlyRevenue" | "monthlyExpenses" | "newCustomers" | "salesMarketing" | "arpa", string>> = {
+  en: {
+    cash: "Cash on hand",
+    monthlyRevenue: "Monthly revenue",
+    monthlyExpenses: "Monthly expenses",
+    newCustomers: "New customers",
+    salesMarketing: "Sales & marketing spend",
+    arpa: "Revenue per account",
+  },
+  id: {
+    cash: "Kas yang dimiliki",
+    monthlyRevenue: "Pendapatan bulanan",
+    monthlyExpenses: "Biaya bulanan",
+    newCustomers: "Pelanggan baru",
+    salesMarketing: "Biaya penjualan & pemasaran",
+    arpa: "Pendapatan per akun",
+  },
+};
+
+const VALIDATION = {
+  en: {
+    notNumber: (l: string) => `${l} must be a number.`,
+    negative: (l: string) => `${l} cannot be negative.`,
+    growthNaN: "Growth must be a number.",
+    growthRange: "Growth must be greater than -100%.",
+    marginNaN: "Gross margin must be a number.",
+    marginRange: "Gross margin must be between -100% and 100%.",
+    churnNaN: "Churn must be a number.",
+    churnRange: "Churn must be between 0% and 100%.",
+  },
+  id: {
+    notNumber: (l: string) => `${l} harus berupa angka.`,
+    negative: (l: string) => `${l} tidak boleh negatif.`,
+    growthNaN: "Pertumbuhan harus berupa angka.",
+    growthRange: "Pertumbuhan harus lebih besar dari -100%.",
+    marginNaN: "Margin kotor harus berupa angka.",
+    marginRange: "Margin kotor harus antara -100% dan 100%.",
+    churnNaN: "Churn harus berupa angka.",
+    churnRange: "Churn harus antara 0% dan 100%.",
+  },
+} satisfies Record<Lang, unknown>;
+
+export function validateStartupInputs(i: StartupInputs, lang: Lang = "en"): string[] {
   const errors: string[] = [];
-  const nonNeg: [keyof StartupInputs, string][] = [
-    ["cash", "Cash on hand"],
-    ["monthlyRevenue", "Monthly revenue"],
-    ["monthlyExpenses", "Monthly expenses"],
-    ["newCustomers", "New customers"],
-    ["salesMarketing", "Sales & marketing spend"],
-    ["arpa", "Revenue per account"],
-  ];
-  for (const [k, label] of nonNeg) {
-    if (!Number.isFinite(i[k])) errors.push(`${label} must be a number.`);
-    else if (i[k] < 0) errors.push(`${label} cannot be negative.`);
+  const t = VALIDATION[lang];
+  const names = FIELD_NAMES[lang];
+  for (const k of Object.keys(names) as (keyof typeof names)[]) {
+    if (!Number.isFinite(i[k])) errors.push(t.notNumber(names[k]));
+    else if (i[k] < 0) errors.push(t.negative(names[k]));
   }
-  if (!Number.isFinite(i.growthMoM)) errors.push("Growth must be a number.");
-  else if (i.growthMoM <= -100) errors.push("Growth must be greater than -100%.");
-  if (!Number.isFinite(i.grossMargin)) errors.push("Gross margin must be a number.");
-  else if (i.grossMargin < -100 || i.grossMargin > 100) errors.push("Gross margin must be between -100% and 100%.");
-  if (!Number.isFinite(i.churnMonthly)) errors.push("Churn must be a number.");
-  else if (i.churnMonthly < 0 || i.churnMonthly > 100) errors.push("Churn must be between 0% and 100%.");
+  if (!Number.isFinite(i.growthMoM)) errors.push(t.growthNaN);
+  else if (i.growthMoM <= -100) errors.push(t.growthRange);
+  if (!Number.isFinite(i.grossMargin)) errors.push(t.marginNaN);
+  else if (i.grossMargin < -100 || i.grossMargin > 100) errors.push(t.marginRange);
+  if (!Number.isFinite(i.churnMonthly)) errors.push(t.churnNaN);
+  else if (i.churnMonthly < 0 || i.churnMonthly > 100) errors.push(t.churnRange);
   return errors;
 }
 
-export function analyzeStartup(i: StartupInputs): StartupAnalysis {
+const f1 = (n: number) => n.toFixed(1);
+
+const TEXT = {
+  en: {
+    runway: ["Runway", "≥ 18 mo healthy · 12–18 watch · < 12 raise or cut now"],
+    runwayPositive: "Revenue covers expenses, so cash is not being depleted.",
+    runwayExplain: "Cash on hand ÷ monthly net burn, assuming burn stays constant.",
+    netBurn: ["Net burn / month", "Negative = cash-flow positive"],
+    netBurnExplain: "Monthly expenses minus monthly revenue.",
+    burnMultiple: ["Burn multiple", "< 1.5× efficient · 1.5–3× watch · > 3× inefficient"],
+    burnNoGrowth: "Burning cash while revenue is flat or shrinking — every dollar burned buys no growth.",
+    burnExplain: "Net burn ÷ net new annualized revenue. How many dollars you burn to add $1 of ARR.",
+    ltvCac: ["LTV : CAC", "≥ 3× healthy · 1–3× watch · < 1× losing money per customer"],
+    ltvCacExplain: "Lifetime gross profit per customer ÷ cost to acquire one.",
+    cacPayback: ["CAC payback", "≤ 12 mo healthy · 12–24 watch · > 24 slow"],
+    cacPaybackExplain: "Months of gross profit needed to recover the cost of acquiring a customer.",
+    ruleOf40: ["Rule of 40", "≥ 40% strong · 20–40% watch · < 20% weak"],
+    ruleOf40Explain: "Annualized growth % + profit margin %.",
+    grossMargin: ["Gross margin", "Software: ≥ 70% healthy · 50–70% watch · < 50% weak"],
+    grossMarginExplain: "Share of revenue left after direct costs of delivery.",
+    churn: ["Monthly churn", "≤ 2% healthy · 2–5% watch · > 5% leaky"],
+    churnExplain: "Share of customers lost each month.",
+    score: { none: "Insufficient data", good: "Healthy", warn: "Needs attention", bad: "High risk" },
+    cashPositive: "The company is cash-flow positive at current run rate.",
+    runwayCritical: (r: number) => `Only ${f1(r)} months of runway. Fundraising typically takes 3–6 months — this is critical.`,
+    runwayLow: (r: number) => `Runway of ${f1(r)} months is below the 12-month safety line. Start fundraising or reduce burn now.`,
+    runwayWatch: (r: number) => `Runway of ${f1(r)} months — plan the next raise within ~6 months.`,
+    runwayGood: (r: number) => `Runway of ${f1(r)} months gives room to execute.`,
+    growthSaves: (g: number, h: number) => `If revenue keeps growing ${g}% per month with flat expenses, cash does not run out within ${h} months.`,
+    growthExtends: (g: number, m: number) =>
+      `With ${g}% monthly growth and flat expenses, cash lasts about ${m} months — longer than the static runway, but only if growth holds.`,
+    burnNoRevenue: "Burning cash without adding revenue.",
+    burnInefficient: (b: number) => `Burn multiple of ${f1(b)}× is inefficient — growth is too expensive.`,
+    ltvBelowOne: "Each new customer is worth less than it costs to acquire — scaling sales will increase losses.",
+    ltvSound: (r: number) => `Unit economics are sound: LTV is ${f1(r)}× CAC.`,
+    churnHigh: (c: number, yearly: number) =>
+      `Losing ${c}% of customers monthly (~${yearly.toFixed(0)}% per year). Fix retention before scaling acquisition.`,
+    marginLow: "Gross margin below 50% limits how much growth spending revenue can fund.",
+    cacUndefined: "Sales & marketing spend with zero new customers — CAC is undefined. Check the inputs.",
+  },
+  id: {
+    runway: ["Runway", "≥ 18 bln sehat · 12–18 waspada · < 12 galang dana atau pangkas biaya sekarang"],
+    runwayPositive: "Pendapatan menutup biaya, jadi kas tidak terkuras.",
+    runwayExplain: "Kas ÷ net burn bulanan, dengan asumsi burn tetap.",
+    netBurn: ["Net burn / bulan", "Negatif = arus kas positif"],
+    netBurnExplain: "Biaya bulanan dikurangi pendapatan bulanan.",
+    burnMultiple: ["Burn multiple", "< 1.5× efisien · 1.5–3× waspada · > 3× tidak efisien"],
+    burnNoGrowth: "Membakar kas sementara pendapatan stagnan atau turun — setiap dolar yang dibakar tidak menghasilkan pertumbuhan.",
+    burnExplain: "Net burn ÷ pendapatan tahunan baru bersih. Berapa dolar dibakar untuk menambah $1 ARR.",
+    ltvCac: ["LTV : CAC", "≥ 3× sehat · 1–3× waspada · < 1× rugi per pelanggan"],
+    ltvCacExplain: "Laba kotor seumur hidup per pelanggan ÷ biaya mendapatkan satu pelanggan.",
+    cacPayback: ["Payback CAC", "≤ 12 bln sehat · 12–24 waspada · > 24 lambat"],
+    cacPaybackExplain: "Jumlah bulan laba kotor yang dibutuhkan untuk menutup biaya akuisisi satu pelanggan.",
+    ruleOf40: ["Rule of 40", "≥ 40% kuat · 20–40% waspada · < 20% lemah"],
+    ruleOf40Explain: "Pertumbuhan tahunan % + margin laba %.",
+    grossMargin: ["Margin kotor", "Software: ≥ 70% sehat · 50–70% waspada · < 50% lemah"],
+    grossMarginExplain: "Porsi pendapatan yang tersisa setelah biaya langsung.",
+    churn: ["Churn bulanan", "≤ 2% sehat · 2–5% waspada · > 5% bocor"],
+    churnExplain: "Porsi pelanggan yang hilang setiap bulan.",
+    score: { none: "Data belum cukup", good: "Sehat", warn: "Perlu perhatian", bad: "Risiko tinggi" },
+    cashPositive: "Perusahaan sudah arus kas positif pada laju saat ini.",
+    runwayCritical: (r: number) => `Runway hanya ${f1(r)} bulan. Penggalangan dana biasanya butuh 3–6 bulan — ini kritis.`,
+    runwayLow: (r: number) => `Runway ${f1(r)} bulan berada di bawah batas aman 12 bulan. Mulai galang dana atau kurangi burn sekarang.`,
+    runwayWatch: (r: number) => `Runway ${f1(r)} bulan — rencanakan penggalangan dana berikutnya dalam ~6 bulan.`,
+    runwayGood: (r: number) => `Runway ${f1(r)} bulan memberi ruang untuk eksekusi.`,
+    growthSaves: (g: number, h: number) => `Jika pendapatan terus tumbuh ${g}% per bulan dan biaya tetap, kas tidak habis dalam ${h} bulan.`,
+    growthExtends: (g: number, m: number) =>
+      `Dengan pertumbuhan ${g}% per bulan dan biaya tetap, kas bertahan sekitar ${m} bulan — lebih lama dari runway statis, tapi hanya jika pertumbuhan terjaga.`,
+    burnNoRevenue: "Membakar kas tanpa menambah pendapatan.",
+    burnInefficient: (b: number) => `Burn multiple ${f1(b)}× tidak efisien — pertumbuhan terlalu mahal.`,
+    ltvBelowOne: "Nilai setiap pelanggan baru lebih kecil dari biaya mendapatkannya — memperbesar penjualan justru menambah rugi.",
+    ltvSound: (r: number) => `Unit economics sehat: LTV ${f1(r)}× CAC.`,
+    churnHigh: (c: number, yearly: number) =>
+      `Kehilangan ${c}% pelanggan per bulan (~${yearly.toFixed(0)}% per tahun). Perbaiki retensi sebelum memperbesar akuisisi.`,
+    marginLow: "Margin kotor di bawah 50% membatasi seberapa besar belanja pertumbuhan yang bisa didanai pendapatan.",
+    cacUndefined: "Ada biaya penjualan & pemasaran tetapi nol pelanggan baru — CAC tidak terdefinisi. Periksa input.",
+  },
+} satisfies Record<Lang, unknown>;
+
+export function analyzeStartup(i: StartupInputs, lang: Lang = "en"): StartupAnalysis {
+  const t = TEXT[lang];
   const g = i.growthMoM / 100;
   const gm = i.grossMargin / 100;
   const churn = i.churnMonthly / 100;
@@ -128,81 +246,75 @@ export function analyzeStartup(i: StartupInputs): StartupAnalysis {
   const metrics: Metric[] = [
     {
       key: "runway",
-      label: "Runway",
+      label: t.runway[0],
       value: runway,
       display: "months",
       status: netBurn <= 0 ? "good" : tierHigh(runway, 18, 12),
-      benchmark: "≥ 18 mo healthy · 12–18 watch · < 12 raise or cut now",
-      explain:
-        netBurn <= 0
-          ? "Revenue covers expenses, so cash is not being depleted."
-          : "Cash on hand ÷ monthly net burn, assuming burn stays constant.",
+      benchmark: t.runway[1],
+      explain: netBurn <= 0 ? t.runwayPositive : t.runwayExplain,
     },
     {
       key: "netBurn",
-      label: "Net burn / month",
+      label: t.netBurn[0],
       value: netBurn,
       display: "money",
       status: netBurn <= 0 ? "good" : "na",
-      benchmark: "Negative = cash-flow positive",
-      explain: "Monthly expenses minus monthly revenue.",
+      benchmark: t.netBurn[1],
+      explain: t.netBurnExplain,
     },
     {
       key: "burnMultiple",
-      label: "Burn multiple",
+      label: t.burnMultiple[0],
       value: burnMultiple,
       display: "ratio",
       status: burnMultipleStatus,
-      benchmark: "< 1.5× efficient · 1.5–3× watch · > 3× inefficient",
-      explain:
-        netBurn > 0 && netNewMRR <= 0
-          ? "Burning cash while revenue is flat or shrinking — every dollar burned buys no growth."
-          : "Net burn ÷ net new annualized revenue. How many dollars you burn to add $1 of ARR.",
+      benchmark: t.burnMultiple[1],
+      explain: netBurn > 0 && netNewMRR <= 0 ? t.burnNoGrowth : t.burnExplain,
     },
     {
       key: "ltvCac",
-      label: "LTV : CAC",
+      label: t.ltvCac[0],
       value: ltvCac,
       display: "ratio",
       status: tierHigh(ltvCac, 3, 1),
-      benchmark: "≥ 3× healthy · 1–3× watch · < 1× losing money per customer",
-      explain: "Lifetime gross profit per customer ÷ cost to acquire one.",
+      benchmark: t.ltvCac[1],
+      explain: t.ltvCacExplain,
     },
     {
       key: "cacPayback",
-      label: "CAC payback",
+      label: t.cacPayback[0],
       value: cacPayback,
       display: "months",
       status: tierLow(cacPayback, 12, 24),
-      benchmark: "≤ 12 mo healthy · 12–24 watch · > 24 slow",
-      explain: "Months of gross profit needed to recover the cost of acquiring a customer.",
+      benchmark: t.cacPayback[1],
+      explain: t.cacPaybackExplain,
     },
     {
       key: "ruleOf40",
-      label: "Rule of 40",
+      label: t.ruleOf40[0],
       value: ruleOf40,
       display: "pct",
       status: tierHigh(ruleOf40, 40, 20),
-      benchmark: "≥ 40% strong · 20–40% watch · < 20% weak",
-      explain: "Annualized growth % + profit margin %.",
+      benchmark: t.ruleOf40[1],
+      explain: t.ruleOf40Explain,
     },
     {
       key: "grossMargin",
-      label: "Gross margin",
+      label: t.grossMargin[0],
       value: i.grossMargin,
       display: "pct",
       status: tierHigh(i.grossMargin, 70, 50),
-      benchmark: "Software: ≥ 70% healthy · 50–70% watch · < 50% weak",
-      explain: "Share of revenue left after direct costs of delivery.",
+      benchmark: t.grossMargin[1],
+      explain: t.grossMarginExplain,
     },
     {
       key: "churn",
-      label: "Monthly churn",
+      label: t.churn[0],
       value: i.churnMonthly,
       display: "pct",
       status: tierLow(i.churnMonthly, 2, 5),
-      benchmark: "≤ 2% healthy · 2–5% watch · > 5% leaky",
-      explain: "Share of customers lost each month.",
+      benchmark: t.churn[1],
+      explain: t.churnExplain,
     },
   ];
 
@@ -228,8 +340,7 @@ export function analyzeStartup(i: StartupInputs): StartupAnalysis {
   let score = wSum > 0 ? Math.round(pSum / wSum) : null;
   // A cash crisis dominates everything else: under 6 months of runway is high risk regardless of unit economics.
   if (score !== null && netBurn > 0 && runway < 6) score = Math.min(score, 35);
-  const scoreLabel =
-    score === null ? "Insufficient data" : score >= 75 ? "Healthy" : score >= 50 ? "Needs attention" : "High risk";
+  const scoreLabel = score === null ? t.score.none : score >= 75 ? t.score.good : score >= 50 ? t.score.warn : t.score.bad;
 
   // Cash projection: revenue compounds at g, expenses constant.
   const projection: ProjectionPoint[] = [{ month: 0, cash: i.cash, revenue: i.monthlyRevenue }];
@@ -245,39 +356,39 @@ export function analyzeStartup(i: StartupInputs): StartupAnalysis {
 
   const insights: StartupAnalysis["insights"] = [];
   if (netBurn <= 0) {
-    insights.push({ status: "good", text: "The company is cash-flow positive at current run rate." });
+    insights.push({ status: "good", text: t.cashPositive });
   } else if (runway < 6) {
-    insights.push({ status: "bad", text: `Only ${runway.toFixed(1)} months of runway. Fundraising typically takes 3–6 months — this is critical.` });
+    insights.push({ status: "bad", text: t.runwayCritical(runway) });
   } else if (runway < 12) {
-    insights.push({ status: "bad", text: `Runway of ${runway.toFixed(1)} months is below the 12-month safety line. Start fundraising or reduce burn now.` });
+    insights.push({ status: "bad", text: t.runwayLow(runway) });
   } else if (runway < 18) {
-    insights.push({ status: "warn", text: `Runway of ${runway.toFixed(1)} months — plan the next raise within ~6 months.` });
+    insights.push({ status: "warn", text: t.runwayWatch(runway) });
   } else {
-    insights.push({ status: "good", text: `Runway of ${runway.toFixed(1)} months gives room to execute.` });
+    insights.push({ status: "good", text: t.runwayGood(runway) });
   }
   if (netBurn > 0 && Number.isFinite(runway)) {
     if (projectedZeroCashMonth === null) {
-      insights.push({ status: "good", text: `If revenue keeps growing ${i.growthMoM}% per month with flat expenses, cash does not run out within ${PROJECTION_MONTHS} months.` });
+      insights.push({ status: "good", text: t.growthSaves(i.growthMoM, PROJECTION_MONTHS) });
     } else if (projectedZeroCashMonth > Math.ceil(runway)) {
-      insights.push({ status: "warn", text: `With ${i.growthMoM}% monthly growth and flat expenses, cash lasts about ${projectedZeroCashMonth} months — longer than the static runway, but only if growth holds.` });
+      insights.push({ status: "warn", text: t.growthExtends(i.growthMoM, projectedZeroCashMonth) });
     }
   }
   if (burnMultipleStatus === "bad") {
-    insights.push({ status: "bad", text: burnMultiple === null ? "Burning cash without adding revenue." : `Burn multiple of ${burnMultiple.toFixed(1)}× is inefficient — growth is too expensive.` });
+    insights.push({ status: "bad", text: burnMultiple === null ? t.burnNoRevenue : t.burnInefficient(burnMultiple) });
   }
   if (ltvCac !== null && ltvCac < 1) {
-    insights.push({ status: "bad", text: "Each new customer is worth less than it costs to acquire — scaling sales will increase losses." });
+    insights.push({ status: "bad", text: t.ltvBelowOne });
   } else if (ltvCac !== null && ltvCac >= 3) {
-    insights.push({ status: "good", text: `Unit economics are sound: LTV is ${ltvCac.toFixed(1)}× CAC.` });
+    insights.push({ status: "good", text: t.ltvSound(ltvCac) });
   }
   if (i.churnMonthly > 5) {
-    insights.push({ status: "bad", text: `Losing ${i.churnMonthly}% of customers monthly (~${((1 - Math.pow(1 - churn, 12)) * 100).toFixed(0)}% per year). Fix retention before scaling acquisition.` });
+    insights.push({ status: "bad", text: t.churnHigh(i.churnMonthly, (1 - Math.pow(1 - churn, 12)) * 100) });
   }
   if (i.grossMargin < 50) {
-    insights.push({ status: "warn", text: "Gross margin below 50% limits how much growth spending revenue can fund." });
+    insights.push({ status: "warn", text: t.marginLow });
   }
   if (cac === null && i.salesMarketing > 0) {
-    insights.push({ status: "warn", text: "Sales & marketing spend with zero new customers — CAC is undefined. Check the inputs." });
+    insights.push({ status: "warn", text: t.cacUndefined });
   }
 
   return { metrics, netBurn, score, scoreLabel, insights, projection, projectedZeroCashMonth };

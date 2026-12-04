@@ -1,3 +1,5 @@
+import type { Lang } from "./lang";
+
 /**
  * Transaction-level fraud screening.
  * These are statistical red flags used in forensic accounting to prioritize review —
@@ -31,6 +33,19 @@ export const TEST_LABELS: Record<TestKey, string> = {
   round: "Round amount",
   weekend: "Weekend posting",
 };
+
+const TEST_LABELS_ID: Record<TestKey, string> = {
+  duplicate: "Duplikat persis",
+  duplicateRef: "Referensi ganda",
+  threshold: "Tepat di bawah batas",
+  outlier: "Pencilan statistik",
+  round: "Angka bulat",
+  weekend: "Dicatat akhir pekan",
+};
+
+export function testLabels(lang: Lang = "en"): Record<TestKey, string> {
+  return lang === "id" ? TEST_LABELS_ID : TEST_LABELS;
+}
 
 export const SEVERITY_POINTS: Record<Severity, number> = { high: 10, medium: 4, low: 1 };
 
@@ -340,7 +355,50 @@ function cents(n: number): number {
   return Math.round(n * 100);
 }
 
-export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFAULT_SCAN_OPTIONS): ScanResult {
+const rows = (g: Transaction[], tx: Transaction) =>
+  g
+    .filter((o) => o !== tx)
+    .slice(0, 5)
+    .map((o) => o.row)
+    .join(", ");
+
+const SCAN_TEXT = {
+  en: {
+    duplicate: (date: boolean, vendor: boolean, others: number, list: string, more: boolean) =>
+      `Same amount${date ? ", date" : ""}${vendor ? " and vendor" : ""} as ${others} other row(s): ${list}${more ? "…" : ""}`,
+    duplicateRef: (ref: string, list: string) => `Reference "${ref}" also used on row(s) ${list}`,
+    threshold: (a: string, pct: string, t: string) => `${a} is ${pct}% below the ${t} limit`,
+    splitting: (below: number, t: string, above: number) =>
+      `${below} transactions fall just below the ${t} limit vs ${above} just above it — a classic sign of splitting payments to avoid approval.`,
+    outlier: (a: string, typical: string, z: string) => `Unusually large: ${a} vs typical ${typical} (robust z = ${z})`,
+    extreme: (a: string, x: string, p99: string) => `Extreme amount: ${a} is ${x}× the 99th-percentile payment (${p99})`,
+    outlierSkipped: "Outlier test skipped: needs at least 20 non-zero transactions.",
+    round: (a: string) => `Round amount ${a}`,
+    roundShare: (pct: string) =>
+      `${pct}% of amounts ≥ 100 are exact multiples of 100. Genuine invoices rarely are; estimates and fabricated entries often are.`,
+    weekend: (sunday: boolean, day: string) => `Posted on a ${sunday ? "Sunday" : "Saturday"} (${day})`,
+    benfordFew: (min: number, n: number) => `Benford test needs at least ${min} amounts ≥ 10 (found ${n}); its result is not reliable.`,
+  },
+  id: {
+    duplicate: (date: boolean, vendor: boolean, others: number, list: string, more: boolean) =>
+      `Jumlah${date ? ", tanggal" : ""}${vendor ? " dan vendor" : ""} sama dengan ${others} baris lain: ${list}${more ? "…" : ""}`,
+    duplicateRef: (ref: string, list: string) => `Referensi "${ref}" juga dipakai di baris ${list}`,
+    threshold: (a: string, pct: string, t: string) => `${a} berada ${pct}% di bawah batas ${t}`,
+    splitting: (below: number, t: string, above: number) =>
+      `${below} transaksi berada tepat di bawah batas ${t}, sementara hanya ${above} tepat di atasnya — tanda klasik pemecahan pembayaran untuk menghindari persetujuan.`,
+    outlier: (a: string, typical: string, z: string) => `Sangat besar: ${a} dibanding tipikal ${typical} (z robust = ${z})`,
+    extreme: (a: string, x: string, p99: string) => `Jumlah ekstrem: ${a} adalah ${x}× pembayaran persentil ke-99 (${p99})`,
+    outlierSkipped: "Uji pencilan dilewati: butuh minimal 20 transaksi bukan nol.",
+    round: (a: string) => `Angka bulat ${a}`,
+    roundShare: (pct: string) =>
+      `${pct}% jumlah ≥ 100 merupakan kelipatan persis 100. Faktur asli jarang begitu; estimasi dan entri rekaan sering begitu.`,
+    weekend: (sunday: boolean, day: string) => `Dicatat pada hari ${sunday ? "Minggu" : "Sabtu"} (${day})`,
+    benfordFew: (min: number, n: number) => `Uji Benford butuh minimal ${min} jumlah ≥ 10 (ditemukan ${n}); hasilnya tidak andal.`,
+  },
+} satisfies Record<Lang, unknown>;
+
+export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFAULT_SCAN_OPTIONS, lang: Lang = "en"): ScanResult {
+  const t = SCAN_TEXT[lang];
   const flagsByRow = new Map<number, Flag[]>();
   const add = (tx: Transaction, flag: Flag) => {
     const list = flagsByRow.get(tx.row);
@@ -350,6 +408,7 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
   };
   const counts: Record<TestKey, number> = { duplicate: 0, duplicateRef: 0, threshold: 0, outlier: 0, round: 0, weekend: 0 };
   const notes: string[] = [];
+  let riskNotes = 0; // notes that describe a ledger-wide red flag (not data-quality caveats)
 
   // 1. Exact duplicates: same amount + same date + same vendor
   const dupGroups = new Map<string, Transaction[]>();
@@ -367,11 +426,7 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
       add(tx, {
         test: "duplicate",
         severity: "high",
-        reason: `Same amount${g[0].date ? ", date" : ""}${g[0].vendor ? " and vendor" : ""} as ${g.length - 1} other row(s): ${g
-          .filter((o) => o !== tx)
-          .slice(0, 5)
-          .map((o) => o.row)
-          .join(", ")}${g.length > 6 ? "…" : ""}`,
+        reason: t.duplicate(!!g[0].date, !!g[0].vendor, g.length - 1, rows(g, tx), g.length > 6),
       });
       counts.duplicate++;
     }
@@ -392,11 +447,7 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
       add(tx, {
         test: "duplicateRef",
         severity: "high",
-        reason: `Reference "${tx.ref}" also used on row(s) ${g
-          .filter((o) => o !== tx)
-          .slice(0, 5)
-          .map((o) => o.row)
-          .join(", ")}`,
+        reason: t.duplicateRef(tx.ref, rows(g, tx)),
       });
       counts.duplicateRef++;
     }
@@ -407,25 +458,24 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
   const band = Math.min(Math.max(options.thresholdBandPct, 0), 50) / 100;
   for (const tx of txs) {
     const a = Math.abs(tx.amount);
-    for (const t of thresholds) {
-      if (a < t && a >= t * (1 - band)) {
+    for (const lim of thresholds) {
+      if (a < lim && a >= lim * (1 - band)) {
         add(tx, {
           test: "threshold",
           severity: "medium",
-          reason: `${fmtAmt(a)} is ${(((t - a) / t) * 100).toFixed(1)}% below the ${fmtAmt(t)} limit`,
+          reason: t.threshold(fmtAmt(a), (((lim - a) / lim) * 100).toFixed(1), fmtAmt(lim)),
         });
         counts.threshold++;
         break;
       }
     }
   }
-  for (const t of thresholds) {
-    const below = txs.filter((tx) => Math.abs(tx.amount) < t && Math.abs(tx.amount) >= t * (1 - band)).length;
-    const above = txs.filter((tx) => Math.abs(tx.amount) >= t && Math.abs(tx.amount) < t * (1 + band)).length;
+  for (const lim of thresholds) {
+    const below = txs.filter((tx) => Math.abs(tx.amount) < lim && Math.abs(tx.amount) >= lim * (1 - band)).length;
+    const above = txs.filter((tx) => Math.abs(tx.amount) >= lim && Math.abs(tx.amount) < lim * (1 + band)).length;
     if (below >= 5 && below >= 3 * Math.max(above, 1)) {
-      notes.push(
-        `${below} transactions fall just below the ${fmtAmt(t)} limit vs ${above} just above it — a classic sign of splitting payments to avoid approval.`,
-      );
+      notes.push(t.splitting(below, fmtAmt(lim), above));
+      riskNotes++;
     }
   }
 
@@ -447,20 +497,20 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
         add(tx, {
           test: "outlier",
           severity: mz > 5 ? "high" : "medium",
-          reason: `Unusually large: ${fmtAmt(a)} vs typical ${fmtAmt(Math.pow(10, med))} (robust z = ${mz.toFixed(1)})`,
+          reason: t.outlier(fmtAmt(a), fmtAmt(Math.pow(10, med)), mz.toFixed(1)),
         });
         counts.outlier++;
       } else if (p99 !== null && a > 10 * p99) {
         add(tx, {
           test: "outlier",
           severity: "high",
-          reason: `Extreme amount: ${fmtAmt(a)} is ${(a / p99).toFixed(0)}× the 99th-percentile payment (${fmtAmt(p99)})`,
+          reason: t.extreme(fmtAmt(a), (a / p99).toFixed(0), fmtAmt(p99)),
         });
         counts.outlier++;
       }
     }
   } else if (txs.length > 0) {
-    notes.push("Outlier test skipped: needs at least 20 non-zero transactions.");
+    notes.push(t.outlierSkipped);
   }
 
   // 5. Round amounts (multiples of 1,000 at or above 1,000)
@@ -473,15 +523,14 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
       if (c % 10000 === 0) roundHundreds++;
     }
     if (c >= 100000 && c % 100000 === 0) {
-      add(tx, { test: "round", severity: "low", reason: `Round amount ${fmtAmt(Math.abs(tx.amount))}` });
+      add(tx, { test: "round", severity: "low", reason: t.round(fmtAmt(Math.abs(tx.amount))) });
       counts.round++;
     }
   }
   const roundShare = roundEligible > 0 ? roundHundreds / roundEligible : null;
   if (roundShare !== null && roundEligible >= 30 && roundShare > 0.15) {
-    notes.push(
-      `${(roundShare * 100).toFixed(0)}% of amounts ≥ 100 are exact multiples of 100. Genuine invoices rarely are; estimates and fabricated entries often are.`,
-    );
+    notes.push(t.roundShare((roundShare * 100).toFixed(0)));
+    riskNotes++;
   }
 
   // 6. Weekend postings
@@ -491,7 +540,7 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
     const day = tx.date!.getUTCDay();
     if (day === 0 || day === 6) {
       weekend++;
-      add(tx, { test: "weekend", severity: "low", reason: `Posted on a ${day === 0 ? "Sunday" : "Saturday"} (${isoDay(tx.date!)})` });
+      add(tx, { test: "weekend", severity: "low", reason: t.weekend(day === 0, isoDay(tx.date!)) });
       counts.weekend++;
     }
   }
@@ -500,7 +549,7 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
   // Benford
   const benford = benfordFirstDigit(txs.map((t) => t.amount));
   if (benford.conformity === "insufficient") {
-    notes.push(`Benford test needs at least ${BENFORD_MIN_N} amounts ≥ 10 (found ${benford.n}); its result is not reliable.`);
+    notes.push(t.benfordFew(BENFORD_MIN_N, benford.n));
   }
 
   const flagged: FlaggedTransaction[] = [];
@@ -523,7 +572,7 @@ export function scanTransactions(txs: Transaction[], options: ScanOptions = DEFA
     const medPart = Math.min(25, (medRows / total) * 100 * 5); // 5% medium rows → 25
     const benfordPart =
       benford.conformity === "nonconformity" ? 20 : benford.conformity === "marginal" ? 12 : benford.conformity === "acceptable" ? 4 : 0;
-    const notePart = Math.min(20, notes.filter((n) => !n.includes("skipped") && !n.includes("not reliable")).length * 10);
+    const notePart = Math.min(20, riskNotes * 10);
     riskScore = Math.round(Math.min(100, highPart + medPart + benfordPart + notePart));
   }
   const riskLabel = riskScore >= 60 ? "High" : riskScore >= 35 ? "Elevated" : riskScore >= 15 ? "Moderate" : "Low";

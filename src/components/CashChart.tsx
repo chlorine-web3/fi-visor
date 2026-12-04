@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { ProjectionPoint } from "@/lib/startup";
+import { useDict } from "@/components/LangProvider";
 import { fmtMoney } from "@/lib/format";
 
 const W = 640;
@@ -17,6 +18,8 @@ function niceStep(range: number, target = 5): number {
 }
 
 export function CashChart({ points }: { points: ProjectionPoint[] }) {
+  const t = useDict();
+  const c = t.chart;
   const [hover, setHover] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const cashValues = points.map((p) => p.cash);
@@ -56,7 +59,7 @@ export function CashChart({ points }: { points: ProjectionPoint[] }) {
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full"
         role="img"
-        aria-label={`Projected cash balance over ${last} months. Ends at ${fmtMoney(end.cash)}. Monthly values are in the table below.`}
+        aria-label={c.cashLabel(last, fmtMoney(end.cash))}
         onMouseMove={onMove}
         onMouseLeave={() => setHover(null)}
       >
@@ -70,7 +73,7 @@ export function CashChart({ points }: { points: ProjectionPoint[] }) {
         ))}
         {monthTicks.map((m) => (
           <text key={m} x={x(m)} y={H - M.bottom + 18} textAnchor="middle" fontSize="13" fill="var(--ink-2)" className="tabular">
-            {m === 0 ? "Now" : `M${m}`}
+            {m === 0 ? c.now : `${c.monthShort}${m}`}
           </text>
         ))}
         {lo < 0 && <rect x={M.left} y={y(0)} width={iw} height={y(lo) - y(0)} fill="var(--critical)" opacity="0.06" />}
@@ -91,13 +94,13 @@ export function CashChart({ points }: { points: ProjectionPoint[] }) {
             transform: hover > last / 2 ? "translateX(calc(-100% - 12px))" : "translateX(12px)",
           }}
         >
-          <p className="mb-1 font-semibold">{hp.month === 0 ? "Today" : `Month ${hp.month}`}</p>
+          <p className="mb-1 font-semibold">{hp.month === 0 ? t.startup.today : c.monthLong(hp.month)}</p>
           <p className="tabular flex justify-between gap-4">
-            <span className="text-ink-2">Cash</span>
+            <span className="text-ink-2">{c.cash}</span>
             {fmtMoney(hp.cash)}
           </p>
           <p className="tabular flex justify-between gap-4">
-            <span className="text-ink-2">Revenue / mo</span>
+            <span className="text-ink-2">{c.revenuePerMonth}</span>
             {fmtMoney(hp.revenue)}
           </p>
         </div>

@@ -9,7 +9,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function PageHeader({ title, lead }: { title: string; lead: ReactNode }) {
   return (
     <div className="mb-6 space-y-2">
-      <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1>
+      <h1 className="text-balance font-display text-[2.1rem] font-semibold leading-tight sm:text-5xl">{title}</h1>
       <p className="max-w-3xl text-lg text-ink-2">{lead}</p>
     </div>
   );
@@ -92,7 +92,7 @@ export function Button({
   disabled?: boolean;
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-1.5 font-display text-base font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-1.5 font-display text-base font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
   const styles =
     variant === "primary"
       ? "bg-ink text-cream hover:bg-accent"
@@ -104,12 +104,12 @@ export function Button({
   );
 }
 
-export function ErrorList({ errors }: { errors: string[] }) {
+export function ErrorList({ errors, title }: { errors: string[]; title: string }) {
   if (!errors.length) return null;
   return (
     <div role="alert" className="rounded-lg border border-line bg-surface-2 p-3 text-sm">
       <p className="mb-1 flex items-center gap-2 font-medium">
-        <StatusIcon tone="bad" /> Please fix the following:
+        <StatusIcon tone="bad" /> {title}
       </p>
       <ul className="list-disc space-y-0.5 pl-8 text-ink-2">
         {errors.map((e) => (
@@ -152,7 +152,7 @@ export function NumberField({
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => onChange(fmtInput(value))}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="tabular w-full min-w-0 bg-transparent px-3 py-2 outline-none"
+          className="tabular min-h-11 w-full min-w-0 bg-transparent px-3 py-2 outline-none"
         />
         {suffix && <span className="whitespace-nowrap pr-3 text-sm text-ink-2">{suffix}</span>}
       </div>

@@ -1,3 +1,5 @@
+import type { Lang } from "./lang";
+
 /**
  * Financial-statement forensics:
  *  - Beneish M-Score (8-variable model, Beneish 1999) — likelihood of earnings manipulation
@@ -41,6 +43,29 @@ export const FIELD_LABELS: Record<keyof YearFigures, string> = {
   retainedEarnings: "Retained earnings",
   ebit: "EBIT (operating income)",
 };
+
+const FIELD_LABELS_ID: Record<keyof YearFigures, string> = {
+  revenue: "Pendapatan",
+  cogs: "Harga pokok penjualan",
+  receivables: "Piutang usaha",
+  currentAssets: "Aset lancar",
+  ppe: "Aset tetap (neto)",
+  securities: "Investasi jangka panjang",
+  totalAssets: "Total aset",
+  depreciation: "Penyusutan",
+  sga: "Beban penjualan, umum & administrasi",
+  netIncome: "Laba bersih",
+  cfo: "Arus kas operasi",
+  currentLiabilities: "Liabilitas jangka pendek",
+  longTermDebt: "Utang jangka panjang",
+  totalLiabilities: "Total liabilitas",
+  retainedEarnings: "Laba ditahan",
+  ebit: "EBIT (laba operasi)",
+};
+
+export function fieldLabels(lang: Lang = "en"): Record<keyof YearFigures, string> {
+  return lang === "id" ? FIELD_LABELS_ID : FIELD_LABELS;
+}
 
 export const FIELD_ORDER = Object.keys(FIELD_LABELS) as (keyof YearFigures)[];
 
@@ -90,6 +115,18 @@ function ratioOfRatios(num: number | null, den: number | null): number | null {
   return div(num, den);
 }
 
+/** Index names and meanings in Indonesian; English lives in META. */
+const META_ID: Record<IndexKey, { name: string; meaning: string }> = {
+  DSRI: { name: "Indeks hari penjualan dalam piutang", meaning: "Piutang yang tumbuh lebih cepat dari penjualan bisa menandakan pendapatan yang digelembungkan." },
+  GMI: { name: "Indeks margin kotor", meaning: "Margin yang memburuk menekan manajemen untuk memanipulasi." },
+  AQI: { name: "Indeks kualitas aset", meaning: "Naiknya porsi aset tak berwujud bisa menandakan biaya yang dikapitalisasi." },
+  SGI: { name: "Indeks pertumbuhan penjualan", meaning: "Pertumbuhan tinggi menimbulkan tekanan untuk mempertahankan tren." },
+  DEPI: { name: "Indeks penyusutan", meaning: "Laju penyusutan yang melambat dapat menaikkan laba yang dilaporkan." },
+  SGAI: { name: "Indeks beban penjualan, umum & administrasi", meaning: "Beban overhead naik relatif terhadap penjualan." },
+  TATA: { name: "Total akrual terhadap aset", meaning: "Laba yang tidak didukung arus kas — sinyal tunggal terkuat." },
+  LVGI: { name: "Indeks leverage", meaning: "Leverage yang naik memperketat tekanan perjanjian utang." },
+};
+
 /** Beneish (1999) sample means, used for context & per-index flags. */
 const META: Record<IndexKey, { name: string; coef: number; non: number; man: number; meaning: string; flagHigher: boolean }> = {
   DSRI: { name: "Days sales in receivables", coef: 0.92, non: 1.031, man: 1.465, flagHigher: true, meaning: "Receivables growing faster than sales can signal revenue inflation." },
@@ -106,7 +143,7 @@ export const BENEISH_INTERCEPT = -4.84;
 export const BENEISH_THRESHOLD = -1.78;
 export const BENEISH_GREY = -2.22;
 
-export function beneish(cur: YearFigures, prev: YearFigures): BeneishResult {
+export function beneish(cur: YearFigures, prev: YearFigures, lang: Lang = "en"): BeneishResult {
   const gm = (y: YearFigures) => div(y.revenue - y.cogs, y.revenue);
   const softAssets = (y: YearFigures) => {
     const r = div(y.currentAssets + y.ppe + y.securities, y.totalAssets);
@@ -138,14 +175,14 @@ export function beneish(cur: YearFigures, prev: YearFigures): BeneishResult {
     mScore += m.coef * used;
     return {
       key,
-      name: m.name,
+      name: lang === "id" ? META_ID[key].name : m.name,
       value,
       used,
       coefficient: m.coef,
       nonManipulatorMean: m.non,
       manipulatorMean: m.man,
       flagged: m.flagHigher && value !== null && value >= m.man,
-      meaning: m.meaning,
+      meaning: lang === "id" ? META_ID[key].meaning : m.meaning,
     };
   });
   const zone = mScore > BENEISH_THRESHOLD ? "likely" : mScore > BENEISH_GREY ? "grey" : "unlikely";
@@ -166,53 +203,91 @@ export function altmanZ2(y: YearFigures): AltmanResult {
   return { z, x1, x2, x3, x4, zone };
 }
 
-export function statementRedFlags(cur: YearFigures, prev: YearFigures): StatementRedFlag[] {
+const pct0 = (v: number) => (v * 100).toFixed(0);
+
+const FLAG_TEXT = {
+  en: {
+    profitNoCash: "Reported profit but negative operating cash flow — earnings are not turning into cash.",
+    weakCash: "Operating cash flow is less than half of net income.",
+    receivables: (rec: number, rev: number) =>
+      `Receivables grew ${pct0(rec)}% vs revenue ${pct0(rev)}% — possible premature or fictitious revenue.`,
+    marginJump: (pts: number) => `Gross margin jumped ${pct0(pts)} points in one year — verify cost capitalization and revenue recognition.`,
+    depreciation: "Depreciation rate fell more than 25% — check for changes in useful-life estimates.",
+    negativeEquity: "Liabilities exceed assets (negative book equity).",
+  },
+  id: {
+    profitNoCash: "Melaporkan laba tetapi arus kas operasi negatif — laba tidak berubah menjadi kas.",
+    weakCash: "Arus kas operasi kurang dari setengah laba bersih.",
+    receivables: (rec: number, rev: number) =>
+      `Piutang tumbuh ${pct0(rec)}% sementara pendapatan ${pct0(rev)}% — kemungkinan pendapatan diakui terlalu dini atau fiktif.`,
+    marginJump: (pts: number) => `Margin kotor melonjak ${pct0(pts)} poin dalam setahun — periksa kapitalisasi biaya dan pengakuan pendapatan.`,
+    depreciation: "Laju penyusutan turun lebih dari 25% — periksa perubahan estimasi umur manfaat.",
+    negativeEquity: "Liabilitas melebihi aset (ekuitas buku negatif).",
+  },
+} satisfies Record<Lang, unknown>;
+
+export function statementRedFlags(cur: YearFigures, prev: YearFigures, lang: Lang = "en"): StatementRedFlag[] {
+  const t = FLAG_TEXT[lang];
   const flags: StatementRedFlag[] = [];
   if (cur.netIncome > 0 && cur.cfo < 0) {
-    flags.push({ severity: "high", text: "Reported profit but negative operating cash flow — earnings are not turning into cash." });
+    flags.push({ severity: "high", text: t.profitNoCash });
   } else if (cur.netIncome > 0 && cur.cfo < cur.netIncome * 0.5) {
-    flags.push({ severity: "medium", text: "Operating cash flow is less than half of net income." });
+    flags.push({ severity: "medium", text: t.weakCash });
   }
   const revGrowth = div(cur.revenue - prev.revenue, Math.abs(prev.revenue));
   const recGrowth = div(cur.receivables - prev.receivables, Math.abs(prev.receivables));
   if (revGrowth !== null && recGrowth !== null && recGrowth > revGrowth + 0.2 && recGrowth > 0.1) {
-    flags.push({
-      severity: "high",
-      text: `Receivables grew ${(recGrowth * 100).toFixed(0)}% vs revenue ${(revGrowth * 100).toFixed(0)}% — possible premature or fictitious revenue.`,
-    });
+    flags.push({ severity: "high", text: t.receivables(recGrowth, revGrowth) });
   }
   const gmCur = div(cur.revenue - cur.cogs, cur.revenue);
   const gmPrev = div(prev.revenue - prev.cogs, prev.revenue);
   if (gmCur !== null && gmPrev !== null && gmCur - gmPrev > 0.1) {
-    flags.push({ severity: "medium", text: `Gross margin jumped ${((gmCur - gmPrev) * 100).toFixed(0)} points in one year — verify cost capitalization and revenue recognition.` });
+    flags.push({ severity: "medium", text: t.marginJump(gmCur - gmPrev) });
   }
   const depCur = div(cur.depreciation, cur.ppe + cur.depreciation);
   const depPrev = div(prev.depreciation, prev.ppe + prev.depreciation);
   if (depCur !== null && depPrev !== null && depPrev > 0 && depCur < depPrev * 0.75) {
-    flags.push({ severity: "medium", text: "Depreciation rate fell more than 25% — check for changes in useful-life estimates." });
+    flags.push({ severity: "medium", text: t.depreciation });
   }
   if (cur.totalAssets > 0 && cur.totalLiabilities > cur.totalAssets) {
-    flags.push({ severity: "high", text: "Liabilities exceed assets (negative book equity)." });
+    flags.push({ severity: "high", text: t.negativeEquity });
   }
   return flags;
 }
 
-export function validateYear(y: YearFigures, label: string): string[] {
+const VALIDATION = {
+  en: {
+    notNumber: (y: string, f: string) => `${y}: ${f} must be a number.`,
+    revenue: (y: string) => `${y}: revenue must be greater than zero.`,
+    assets: (y: string) => `${y}: total assets must be greater than zero.`,
+    negative: (y: string, f: string) => `${y}: ${f} cannot be negative.`,
+    assetSum: (y: string) => `${y}: current assets + PP&E + investments exceed total assets.`,
+    liabilitySum: (y: string) => `${y}: current liabilities + long-term debt exceed total liabilities.`,
+  },
+  id: {
+    notNumber: (y: string, f: string) => `${y}: ${f} harus berupa angka.`,
+    revenue: (y: string) => `${y}: pendapatan harus lebih besar dari nol.`,
+    assets: (y: string) => `${y}: total aset harus lebih besar dari nol.`,
+    negative: (y: string, f: string) => `${y}: ${f} tidak boleh negatif.`,
+    assetSum: (y: string) => `${y}: aset lancar + aset tetap + investasi melebihi total aset.`,
+    liabilitySum: (y: string) => `${y}: liabilitas jangka pendek + utang jangka panjang melebihi total liabilitas.`,
+  },
+} satisfies Record<Lang, unknown>;
+
+export function validateYear(y: YearFigures, label: string, lang: Lang = "en"): string[] {
+  const t = VALIDATION[lang];
+  const names = fieldLabels(lang);
   const errors: string[] = [];
   for (const k of FIELD_ORDER) {
-    if (!Number.isFinite(y[k])) errors.push(`${label}: ${FIELD_LABELS[k]} must be a number.`);
+    if (!Number.isFinite(y[k])) errors.push(t.notNumber(label, names[k]));
   }
   if (errors.length) return errors;
-  if (y.revenue <= 0) errors.push(`${label}: revenue must be greater than zero.`);
-  if (y.totalAssets <= 0) errors.push(`${label}: total assets must be greater than zero.`);
+  if (y.revenue <= 0) errors.push(t.revenue(label));
+  if (y.totalAssets <= 0) errors.push(t.assets(label));
   const nonNeg: (keyof YearFigures)[] = ["cogs", "receivables", "currentAssets", "ppe", "securities", "depreciation", "sga", "currentLiabilities", "longTermDebt", "totalLiabilities"];
-  for (const k of nonNeg) if (y[k] < 0) errors.push(`${label}: ${FIELD_LABELS[k]} cannot be negative.`);
-  if (y.currentAssets + y.ppe + y.securities > y.totalAssets * 1.0001) {
-    errors.push(`${label}: current assets + PP&E + investments exceed total assets.`);
-  }
-  if (y.currentLiabilities + y.longTermDebt > y.totalLiabilities * 1.0001) {
-    errors.push(`${label}: current liabilities + long-term debt exceed total liabilities.`);
-  }
+  for (const k of nonNeg) if (y[k] < 0) errors.push(t.negative(label, names[k]));
+  if (y.currentAssets + y.ppe + y.securities > y.totalAssets * 1.0001) errors.push(t.assetSum(label));
+  if (y.currentLiabilities + y.longTermDebt > y.totalLiabilities * 1.0001) errors.push(t.liabilitySum(label));
   return errors;
 }
 
