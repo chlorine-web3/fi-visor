@@ -67,7 +67,7 @@ export function StatementAnalyzer() {
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-semibold">{s.formTitle}</h2>
+            <h2 className="text-xl font-medium">{s.formTitle}</h2>
             <p className="text-sm text-ink-2">{s.formHelp}</p>
           </div>
           <div className="flex gap-2">
@@ -152,7 +152,9 @@ export function StatementAnalyzer() {
               <Card>
                 <p className="text-sm text-ink-2">{s.mScore}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">{result.b.mScore.toFixed(2)}</p>
+                  <p className="tabular text-5xl font-medium leading-none tracking-[-0.02em]">
+                    <span className="ledger-total">{result.b.mScore.toFixed(2)}</span>
+                  </p>
                   <StatusBadge tone={mTone}>{mLabel}</StatusBadge>
                 </div>
                 <p className="mt-3 text-sm text-ink-2">{s.mText(BENEISH_THRESHOLD, BENEISH_GREY)}</p>
@@ -166,7 +168,7 @@ export function StatementAnalyzer() {
               <Card>
                 <p className="text-sm text-ink-2">{s.zScore}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">{result.z.z === null ? "—" : result.z.z.toFixed(2)}</p>
+                  <p className="tabular text-5xl font-medium leading-none tracking-[-0.02em]">{result.z.z === null ? "—" : result.z.z.toFixed(2)}</p>
                   <StatusBadge tone={zTone}>{zLabel}</StatusBadge>
                 </div>
                 <p className="mt-3 text-sm text-ink-2">{s.zText}</p>
@@ -184,7 +186,7 @@ export function StatementAnalyzer() {
             </div>
 
             <Card>
-              <h2 className="mb-3 text-2xl font-semibold">{s.flagsTitle}</h2>
+              <h2 className="mb-3 text-xl font-medium">{s.flagsTitle}</h2>
               {result.flags.length === 0 ? (
                 <p className="flex items-center gap-2 text-sm">
                   <StatusIcon tone="good" size={14} /> {s.noFlags}
@@ -204,7 +206,7 @@ export function StatementAnalyzer() {
             </Card>
 
             <Card>
-              <h2 className="mb-1 text-2xl font-semibold">{s.indicesTitle}</h2>
+              <h2 className="mb-1 text-xl font-medium">{s.indicesTitle}</h2>
               <p className="mb-3 text-sm text-ink-2">{s.indicesHelp}</p>
               <div className="-mx-5 overflow-x-auto px-5">
                 <table className="tabular w-full min-w-[640px] text-sm">
@@ -249,14 +251,14 @@ export function StatementAnalyzer() {
           <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
             <div className="flex items-center gap-2">
               <dt className="text-ink-2">M</dt>
-              <dd className="tabular font-display text-xl font-semibold">{result.b.mScore.toFixed(2)}</dd>
+              <dd className="tabular text-xl font-medium">{result.b.mScore.toFixed(2)}</dd>
               <dd>
                 <StatusBadge tone={mTone}>{mLabel}</StatusBadge>
               </dd>
             </div>
             <div className="flex items-center gap-2">
               <dt className="text-ink-2">Z″</dt>
-              <dd className="tabular font-display text-xl font-semibold">{result.z.z === null ? "—" : result.z.z.toFixed(2)}</dd>
+              <dd className="tabular text-xl font-medium">{result.z.z === null ? "—" : result.z.z.toFixed(2)}</dd>
               <dd>
                 <StatusBadge tone={zTone}>{zLabel}</StatusBadge>
               </dd>

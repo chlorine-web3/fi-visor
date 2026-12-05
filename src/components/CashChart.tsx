@@ -94,7 +94,7 @@ export function CashChart({ points }: { points: ProjectionPoint[] }) {
             transform: hover > last / 2 ? "translateX(calc(-100% - 12px))" : "translateX(12px)",
           }}
         >
-          <p className="mb-1 font-semibold">{hp.month === 0 ? t.startup.today : c.monthLong(hp.month)}</p>
+          <p className="mb-1 font-medium">{hp.month === 0 ? t.startup.today : c.monthLong(hp.month)}</p>
           <p className="tabular flex justify-between gap-4">
             <span className="text-ink-2">{c.cash}</span>
             {fmtMoney(hp.cash)}

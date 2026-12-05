@@ -3,30 +3,32 @@
 /* Desktop windows with little height (a laptop with browser bars): the hero tightens to fit. */
 @custom-variant short (@media (min-width: 1024px) and (max-height: 760px));
 
-/* Fivisor — classical parchment & royal-blue theme */
+/* Fivisor: an auditor's desk. Warm paper neutrals, blue-black text, one royal-blue ink. */
 :root {
   color-scheme: light;
-  --cream: #e9deb1; /* header band */
-  --page: #f7f1dc; /* parchment page */
-  --surface: #fffbef; /* cards */
-  --surface-2: #f3ead0; /* table heads, hovers */
-  --ink: #1a2160; /* deep navy text */
-  --ink-2: #4b507a; /* secondary text */
-  --border: rgba(26, 33, 96, 0.16);
-  --rule: #9a9178; /* header bottom rule */
-  --grid: #ebe2c6;
-  --axis: #b8ad8c;
-  --accent: #2c47ca; /* royal blue */
-  --accent-ink: #fffbef;
-  --gold: #fce79a;
+  --page: #f6f2e9; /* paper */
+  --cream: #f6f2e9; /* header and footer sit on the page itself */
+  --surface: #fdfbf7; /* cards */
+  --surface-2: #efe9df; /* raised: inputs, table heads, active rows */
+  --ink: #191c35; /* primary text */
+  --ink-2: #4e5268; /* secondary text */
+  --muted: #6b6e80; /* meta and captions */
+  --border: rgba(25, 28, 53, 0.1); /* hairline */
+  --rule: rgba(25, 28, 53, 0.14);
+  --grid: #e6e0d3;
+  --axis: #a9a597;
+  --accent: #2c47ca; /* royal blue: the ink of the engraving */
+  --accent-strong: #2339a6;
+  --accent-ink: #ffffff;
   --series-1: #2c47ca;
-  --series-2: #c2561f;
-  --good: #0aac23;
-  --warn: #fbb315;
-  --serious: #f18a59;
-  --critical: #dc3c3d;
-  --good-ink: #006c10;
-  --critical-ink: #b42324;
+  --series-2: #a9a597;
+  --good: #16a34a;
+  --warn: #d97706;
+  --serious: #ea580c;
+  --critical: #dc2626;
+  --good-ink: #15803d;
+  --critical-ink: #b91c1c;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -36,65 +38,83 @@
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
   --color-line: var(--border);
   --color-rule: var(--rule);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-accent-ink: var(--accent-ink);
-  --color-gold: var(--gold);
   --color-good: var(--good);
   --color-warn: var(--warn);
   --color-serious: var(--serious);
   --color-critical: var(--critical);
   --color-good-ink: var(--good-ink);
   --color-critical-ink: var(--critical-ink);
-  --font-sans: var(--font-body), Georgia, "Times New Roman", serif;
-  --font-display: var(--font-heading), Georgia, "Times New Roman", serif;
-}
-
-/* Crimson Pro has a small x-height: lift the small sizes so hints, badges and tables stay legible */
-@theme {
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.45;
-  --text-sm: 0.9375rem;
-  --text-sm--line-height: 1.5;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* the interface face everywhere, figures included */
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* the engraved serif, for large headlines only */
+  --font-serif: var(--font-heading), Georgia, "Times New Roman", serif;
 }
 
 body {
   background: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
-}
-
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  letter-spacing: 0.005em;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Halftone dot texture, as in the print-style hero artwork */
-.halftone {
-  background-image: radial-gradient(circle, rgba(16, 24, 110, 0.2) 1.05px, transparent 1.45px);
-  background-size: 5px 5px;
+/* Signature: the accountant's double rule under a key figure, as under a total in a ledger. */
+.ledger-total {
+  text-decoration-line: underline;
+  text-decoration-style: double;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
 }
 
-/* Greek-key (meander) band used as an ornamental rule */
-.meander {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14' fill='none' stroke='%231a2160' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M0 13.25H20M3 13.25V1H17V9.5H7V5H12.5'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-position: center;
-  opacity: 0.85;
+/* Press: a tiny scale down. Hover is a colour step, set per component. */
+.btn-step {
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease),
+    border-color 160ms var(--ease),
+    transform 120ms var(--ease);
+}
+.btn-step:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
-.hero-sky {
-  background:
-    radial-gradient(120% 90% at 100% 0%, #3d56c9 0%, rgba(74, 96, 198, 0.75) 28%, rgba(120, 128, 170, 0.35) 52%, transparent 72%),
-    linear-gradient(180deg, #a9a593 0%, #cfc08f 30%, #f1d98c 58%, #fce79a 80%, #f7dc86 100%);
+/* Arrows in links nudge 2px on hover. */
+.m-arrow {
+  transition: transform 160ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover .m-arrow,
+  .group:hover .m-arrow {
+    transform: translateX(2px);
+  }
+}
+
+/* The one entrance: the hero text fades and rises 8px on first load, in a short stagger.
+   EnterOnce marks the hero data-entered afterwards, so a page Next re-shows from its cache
+   does not enter twice. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter]:not([data-entered]) .e-up {
+    animation: e-up 420ms var(--ease) var(--d, 0ms) both;
+  }
+}
+@keyframes e-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 input[type="number"]::-webkit-inner-spin-button,
@@ -114,253 +134,11 @@ html {
   html {
     scroll-behavior: auto;
   }
+  .btn-step,
+  .m-arrow {
+    transition: none;
+  }
 }
 [id] {
-  scroll-margin-top: 5.5rem;
-}
-
-/* ------------------------------------------------------------------------------------------ */
-/* Motion. Three layers only: the hero enters once on load, one scroll moment (the statement's */
-/* letters), and the hover/press layer. Transform and opacity only; nothing overshoots.        */
-/* ------------------------------------------------------------------------------------------ */
-:root {
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --m-cycle: 3.2s;
-}
-
-/* Hero entrance: the headline rises out of its masks line by line, then the lead and buttons
-   fade up, while the artwork and the result panel settle. EnterOnce marks the hero
-   data-entered afterwards, so a page Next re-shows from its cache never enters twice. */
-.e-mask {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
-}
-.e-line {
-  display: block;
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-enter]:not([data-entered]) .e-line {
-    animation: e-rise 700ms var(--ease-enter) var(--d, 0ms) both;
-  }
-  [data-enter]:not([data-entered]) .e-up {
-    animation: e-up 520ms var(--ease-enter) var(--d, 0ms) both;
-  }
-  [data-enter]:not([data-entered]) .e-settle {
-    animation: e-settle 900ms var(--ease-enter) both;
-  }
-  [data-enter]:not([data-entered]) .hero-meter {
-    animation: e-fill 1000ms var(--ease-enter) 250ms both;
-  }
-}
-@keyframes e-rise {
-  from {
-    transform: translateY(105%);
-  }
-}
-@keyframes e-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@keyframes e-settle {
-  from {
-    transform: scale(0.98);
-  }
-}
-@keyframes e-fill {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-/* Hover and press: buttons step up 1px and sink 1px on press; arrows move 3px; underlines draw. */
-.btn-step {
-  transition:
-    background-color 150ms var(--ease),
-    color 150ms var(--ease),
-    border-color 150ms var(--ease),
-    transform 150ms var(--ease);
-}
-.btn-step:active {
-  transform: translateY(1px) scale(0.985);
-  transition-duration: 90ms;
-}
-.m-arrow {
-  transition: transform 150ms var(--ease);
-}
-.link-draw {
-  background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat;
-  transition: background-size 150ms var(--ease);
-}
-.nav-link {
-  position: relative;
-}
-.nav-link::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -6px 0;
-  height: 2px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 150ms var(--ease);
-}
-.nav-link[aria-current="page"]::after {
-  transform: none;
-  background: var(--accent);
-}
-@media (hover: hover) and (pointer: fine) {
-  .btn-step:hover {
-    transform: translateY(-1px);
-  }
-  .btn-step:active {
-    transform: translateY(1px) scale(0.985);
-  }
-  a:hover .m-arrow,
-  .group:hover .m-arrow {
-    transform: translateX(3px);
-  }
-  a:hover .link-draw,
-  .group:hover .link-draw {
-    background-position: 0 100%;
-    background-size: 100% 1px;
-  }
-  .nav-link:hover::after {
-    transform: none;
-    transform-origin: left;
-  }
-}
-a:focus-visible .link-draw {
-  background-size: 100% 1px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .btn-step,
-  .m-arrow,
-  .link-draw,
-  .nav-link::after {
-    transition-property: color, background-color, border-color, opacity;
-  }
-  .btn-step:active {
-    transform: none;
-  }
-}
-
-/* The statement band and its letters-assemble moment. At rest the letters are plain text. */
-.halftone-light {
-  background-image: radial-gradient(circle, rgba(252, 231, 154, 0.12) 1.05px, transparent 1.45px);
-  background-size: 6px 6px;
-  mask-image: radial-gradient(90% 80% at 85% 20%, #000 0%, transparent 70%);
-}
-.meander-light {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14' fill='none' stroke='%23fce79a' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M0 13.25H20M3 13.25V1H17V9.5H7V5H12.5'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  opacity: 0.7;
-}
-.letters-assemble {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(3.25rem, 9.6vw, 9.75rem);
-  line-height: 0.95;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.letters-assemble[data-live] .la-word {
-  display: inline-block;
-  white-space: nowrap;
-}
-.letters-assemble[data-live] .la-ch {
-  display: inline-block;
-  will-change: transform, opacity;
-}
-
-/* Demo card vignettes: one short story each, played while the pointer rests on (or focus is
-   in) the card, 3.2s a cycle; the last part of each cycle holds the finished picture, which is
-   also what the card shows at rest. */
-.vg-bar,
-.vg-beam,
-.vg-glass {
-  transform-box: view-box;
-}
-.vg-bar {
-  transform-origin: 0 136px;
-}
-.vg-beam {
-  transform-origin: 160px 34px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .vg-card:focus-visible .vg-bar {
-    animation: vg-bar var(--m-cycle) var(--ease-enter) calc(var(--i) * 90ms) infinite both;
-  }
-  .vg-card:focus-visible .vg-draw {
-    animation: vg-draw var(--m-cycle) var(--ease-enter) infinite both;
-  }
-  .vg-card:focus-visible .vg-glass {
-    animation: vg-glass var(--m-cycle) var(--ease-io, cubic-bezier(0.65, 0, 0.35, 1)) infinite both;
-  }
-  .vg-card:focus-visible .vg-beam {
-    animation: vg-beam var(--m-cycle) var(--ease-enter) infinite both;
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .vg-card:hover .vg-bar {
-    animation: vg-bar var(--m-cycle) var(--ease-enter) calc(var(--i) * 90ms) infinite both;
-  }
-  .vg-card:hover .vg-draw {
-    animation: vg-draw var(--m-cycle) var(--ease-enter) infinite both;
-  }
-  .vg-card:hover .vg-glass {
-    animation: vg-glass var(--m-cycle) cubic-bezier(0.65, 0, 0.35, 1) infinite both;
-  }
-  .vg-card:hover .vg-beam {
-    animation: vg-beam var(--m-cycle) var(--ease-enter) infinite both;
-  }
-}
-.vg-draw {
-  stroke-dasharray: 1;
-}
-@keyframes vg-bar {
-  0% {
-    transform: scaleY(0.25);
-  }
-  45%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes vg-draw {
-  0%,
-  15% {
-    stroke-dashoffset: 1;
-  }
-  70%,
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes vg-glass {
-  0%,
-  8% {
-    transform: translateX(-118px);
-  }
-  62%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes vg-beam {
-  0%,
-  20% {
-    transform: rotate(7deg);
-  }
-  70%,
-  100% {
-    transform: none;
-  }
-}
-.btn-step:disabled {
-  transform: none !important;
+  scroll-margin-top: 5rem;
 }

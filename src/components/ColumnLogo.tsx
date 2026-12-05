@@ -4,8 +4,8 @@ export function ColumnLogo({ className = "" }: { className?: string }) {
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true" fill="currentColor">
       {/* scroll capital / pediment */}
       <path d="M4 7.5c0-1.9 1.5-3.5 3.4-3.5h25.2c1.9 0 3.4 1.6 3.4 3.5 0 1.6-1.1 2.9-2.6 3.3H6.6C5.1 10.4 4 9.1 4 7.5Z" />
-      <circle cx="7.6" cy="7.4" r="1.4" fill="var(--cream, #e9deb1)" />
-      <circle cx="32.4" cy="7.4" r="1.4" fill="var(--cream, #e9deb1)" />
+      <circle cx="7.6" cy="7.4" r="1.4" fill="var(--page, #f6f2e9)" />
+      <circle cx="32.4" cy="7.4" r="1.4" fill="var(--page, #f6f2e9)" />
       <rect x="6" y="11.6" width="28" height="2.2" rx="0.6" />
       {/* columns */}
       {[8, 15, 22, 29].map((x) => (

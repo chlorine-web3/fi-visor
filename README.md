@@ -36,7 +36,7 @@ src/
   i18n/           Supported languages, language detection and the interface text (dictionaries.ts)
   components/     UI primitives, header, SVG charts and illustrations (illustrations.tsx)
   app/[lang]/opengraph-image.tsx  Share image for each language, rendered at build time
-assets/fonts/     Cormorant Garamond and Crimson Pro for the share image (SIL Open Font License, see the OFL files)
+assets/fonts/     Cormorant Garamond and IBM Plex Sans for the share image (SIL Open Font License, see the OFL files)
   lib/            Analysis engines (pure TypeScript, unit-tested)
     startup.ts      startup metrics and projection
     fraud.ts        CSV ingestion and fraud tests

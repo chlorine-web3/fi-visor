@@ -19,7 +19,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
   const t = useDict();
   const pathname = usePathname();
   return (
-    <div role="group" aria-label={t.nav.language} className={`flex rounded-md border border-ink/30 bg-surface p-0.5 ${className}`}>
+    <div role="group" aria-label={t.nav.language} className={`flex rounded-lg border border-line bg-surface p-0.5 ${className}`}>
       {LOCALES.map((l) => {
         const active = l === lang;
         return (
@@ -32,8 +32,8 @@ export function LangSwitch({ className = "" }: { className?: string }) {
             aria-label={t.nav.languageNames[l]}
             onClick={() => rememberLocale(l)}
             scroll={false}
-            className={`inline-flex min-h-10 min-w-11 items-center justify-center rounded px-2 font-display text-[0.95rem] font-bold tracking-wider transition-colors ${
-              active ? "bg-ink text-cream" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+            className={`inline-flex h-10 min-w-10 items-center md:h-8 justify-center rounded-md px-2 text-[0.8125rem] font-medium transition-colors ${
+              active ? "bg-surface-2 text-ink" : "text-muted hover:text-ink"
             }`}
           >
             {l.toUpperCase()}
@@ -72,21 +72,21 @@ export function SiteHeader() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-rule bg-cream">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-8 sm:py-3">
-        <Link href={`/${lang}`} onClick={close} className="flex min-h-11 items-center gap-2.5 text-ink" aria-label={t.nav.home}>
-          <ColumnLogo className="h-9 w-9 sm:h-10 sm:w-10" />
-          <span className="font-display text-2xl font-bold tracking-wide sm:text-[1.7rem]">FIVISOR</span>
+    <header className="sticky top-0 z-30 border-b border-line bg-page/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
+        <Link href={`/${lang}`} onClick={close} className="flex min-h-11 items-center gap-2 text-accent" aria-label={t.nav.home}>
+          <ColumnLogo className="h-7 w-7" />
+          <span className="font-serif text-[1.375rem] font-medium leading-none tracking-[0.04em] text-ink">FIVISOR</span>
         </Link>
 
         <nav aria-label={t.nav.main} className="hidden md:block">
-          <ul className="flex items-center gap-x-6 text-lg font-semibold lg:gap-x-9 lg:text-xl">
+          <ul className="flex items-center gap-x-8 text-[0.9375rem]">
             {links.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
                   aria-current={l.active ? "page" : undefined}
-                  className="nav-link text-ink transition-colors hover:text-accent"
+                  className={`underline-offset-[6px] transition-colors hover:text-ink ${l.active ? "text-ink underline decoration-1" : "text-ink-2"}`}
                 >
                   {l.label}
                 </Link>
@@ -99,42 +99,38 @@ export function SiteHeader() {
           <LangSwitch />
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-ink/30 bg-surface text-ink transition-colors hover:bg-surface-2 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-ink transition-colors hover:bg-surface-2 md:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             onClick={() => setOpen((o) => !o)}
           >
-            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              {open ? (
-                <path d="M5 5l12 12M17 5L5 17" />
-              ) : (
-                <path d="M3 6h16M3 11h16M3 16h16" />
-              )}
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              {open ? <path d="M4 4l10 10M14 4L4 14" /> : <path d="M3 5h12M3 9h12M3 13h12" />}
             </svg>
           </button>
         </div>
       </div>
 
       {/* Mobile menu: page sections, then the three tools */}
-      <div id={menuId} hidden={!open} className="border-t border-rule bg-cream md:hidden">
+      <div id={menuId} hidden={!open} className="border-t border-line bg-page md:hidden">
         <nav aria-label={t.nav.main} className="mx-auto max-w-7xl px-4 pb-4 pt-2 sm:px-8">
-          <ul className="divide-y divide-rule/40">
+          <ul className="divide-y divide-line">
             {links.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
                   onClick={close}
                   aria-current={l.active ? "page" : undefined}
-                  className="flex min-h-12 items-center font-display text-xl font-semibold text-ink hover:text-accent"
+                  className="flex min-h-12 items-center text-base text-ink hover:text-accent"
                 >
                   {l.label}
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="mt-4 font-display text-sm font-semibold uppercase tracking-[0.2em] text-accent">{t.nav.tools}</p>
-          <ul className="mt-1 grid gap-2">
+          <p className="mt-6 text-sm text-muted">{t.nav.tools}</p>
+          <ul className="mt-2 grid gap-2">
             {TOOL_SLUGS.map((s) => {
               const href = `/${lang}/${s}`;
               const active = pathname === href;
@@ -144,8 +140,8 @@ export function SiteHeader() {
                     href={href}
                     onClick={close}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-12 items-center rounded-md border px-4 font-display text-lg font-semibold transition-colors ${
-                      active ? "border-accent bg-surface text-accent" : "border-ink/20 bg-surface/60 text-ink hover:bg-surface"
+                    className={`flex min-h-12 items-center rounded-lg border px-4 text-base transition-colors ${
+                      active ? "border-line bg-surface-2 font-medium text-ink" : "border-line bg-surface text-ink hover:bg-surface-2"
                     }`}
                   >
                     {t.tools[s]}

@@ -14,8 +14,8 @@ export function generateStaticParams() {
 }
 
 // Fonts ship with the repo (assets/fonts, SIL Open Font License): next/og cannot use next/font.
-const heading = await readFile(join(process.cwd(), "assets/fonts/cormorant-garamond-600.woff"));
-const body = await readFile(join(process.cwd(), "assets/fonts/crimson-pro-400.woff"));
+const heading = await readFile(join(process.cwd(), "assets/fonts/cormorant-garamond-500.woff"));
+const body = await readFile(join(process.cwd(), "assets/fonts/ibm-plex-sans-400.woff"));
 
 export default async function Image({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
@@ -28,26 +28,25 @@ export default async function Image({ params }: { params: Promise<{ lang: string
           height: "100%",
           display: "flex",
           position: "relative",
-          background: `radial-gradient(120% 90% at 100% 0%, #3d56c9 0%, rgba(74,96,198,0.75) 28%, rgba(120,128,170,0.35) 52%, transparent 72%), linear-gradient(180deg, #a9a593 0%, #cfc08f 30%, #f1d98c 58%, #fce79a 80%, #f7dc86 100%)`,
-          color: ART.ink,
+          background: ART.paper,
+          color: ART.text,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 700 }}>
-          <div style={{ fontFamily: "Cormorant", fontSize: 132, letterSpacing: 4, lineHeight: 1 }}>FIVISOR</div>
-          <div style={{ fontFamily: "Cormorant", fontSize: 46, marginTop: 18, lineHeight: 1.1 }}>{t.home.tagline}</div>
-          <div style={{ fontFamily: "Crimson", fontSize: 28, marginTop: 26, lineHeight: 1.4, maxWidth: 600 }}>{t.home.lead}</div>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 680 }}>
+          <div style={{ fontFamily: "Cormorant", fontSize: 34, letterSpacing: 1.5, color: ART.ink }}>FIVISOR</div>
+          <div style={{ fontFamily: "Cormorant", fontSize: 76, marginTop: 24, lineHeight: 1.04 }}>{t.home.headline}</div>
+          <div style={{ fontFamily: "Plex", fontSize: 26, marginTop: 28, lineHeight: 1.45, color: "#4e5268" }}>{t.home.tagline}</div>
         </div>
-        <div style={{ display: "flex", position: "absolute", right: 30, bottom: 0, width: 460, height: 503 }}>
-          <TempleArt id="og" width={460} height={503} />
+        <div style={{ display: "flex", position: "absolute", right: 50, bottom: 40, width: 440, height: 481 }}>
+          <TempleArt id="og" width={440} height={481} />
         </div>
-        <div style={{ display: "flex", position: "absolute", left: 0, right: 0, bottom: 0, height: 14, background: ART.ink }} />
       </div>
     ),
     {
       ...size,
       fonts: [
-        { name: "Cormorant", data: heading, style: "normal", weight: 600 },
-        { name: "Crimson", data: body, style: "normal", weight: 400 },
+        { name: "Cormorant", data: heading, style: "normal", weight: 500 },
+        { name: "Plex", data: body, style: "normal", weight: 400 },
       ],
     },
   );

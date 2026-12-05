@@ -67,7 +67,7 @@ export function StartupAnalyzer() {
       <Card className="h-fit">
         <form className="space-y-4" onSubmit={(e) => e.preventDefault()} aria-label={s.formLabel}>
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
-            <h2 className="text-2xl font-semibold">{s.formTitle}</h2>
+            <h2 className="text-xl font-medium">{s.formTitle}</h2>
             <div className="flex gap-2">
               <Button onClick={() => setForm(toForm(SAMPLE_STARTUP))}>{t.common.loadExample}</Button>
               <Button onClick={() => setForm(EMPTY)}>{t.common.clear}</Button>
@@ -101,9 +101,9 @@ export function StartupAnalyzer() {
             <Card>
               <p className="text-sm text-ink-2">{s.scoreTitle}</p>
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">
-                  {result.score ?? "—"}
-                  <span className="text-xl font-normal text-ink-2"> / 100</span>
+                <p className="tabular text-5xl font-medium leading-none tracking-[-0.02em]">
+                  <span className="ledger-total">{result.score ?? "—"}</span>
+                  <span className="text-xl font-normal text-muted"> / 100</span>
                 </p>
                 <StatusBadge tone={scoreTone}>{result.scoreLabel}</StatusBadge>
               </div>
@@ -129,7 +129,7 @@ export function StartupAnalyzer() {
                     <p className="text-sm text-ink-2">{m.label}</p>
                     {m.status !== "na" && <StatusBadge tone={statusTone(m.status)}>{s.status[m.status]}</StatusBadge>}
                   </div>
-                  <p className="mt-1 font-display text-3xl font-semibold [font-variant-numeric:lining-nums]">{formatMetric(m, s.months)}</p>
+                  <p className="tabular mt-2 text-[1.75rem] font-medium leading-none tracking-[-0.01em]">{formatMetric(m, s.months)}</p>
                   <p className="mt-2 text-xs text-ink-2">{m.explain}</p>
                   <p className="mt-1 text-xs text-ink-2">
                     <span className="font-medium text-ink">{s.benchmark}</span> {m.benchmark}
@@ -139,7 +139,7 @@ export function StartupAnalyzer() {
             </div>
 
             <Card>
-              <h2 className="text-2xl font-semibold">{s.projectionTitle}</h2>
+              <h2 className="text-xl font-medium">{s.projectionTitle}</h2>
               <p className="mb-3 text-sm text-ink-2">
                 {s.projectionText(PROJECTION_MONTHS, fmtPct(inputs.growthMoM), fmtMoney(inputs.monthlyExpenses))}{" "}
                 {result.projectedZeroCashMonth !== null ? (
@@ -180,7 +180,7 @@ export function StartupAnalyzer() {
       <ResultDock target={resultsRef} label={t.common.viewResults} className="lg:hidden">
         {result ? (
           <div className="flex items-center gap-3">
-            <p className="font-display text-3xl font-semibold leading-none [font-variant-numeric:lining-nums]">
+            <p className="tabular text-xl font-medium leading-none">
               {result.score ?? "—"}
               <span className="text-base font-normal text-ink-2">/100</span>
             </p>

@@ -23,8 +23,8 @@ const en = {
     home: "Fivisor home",
     main: "Main",
     about: "About",
-    how: "How It Works",
-    demo: "Demo",
+    how: "How it works",
+    demo: "Tools",
     references: "References",
     tools: "Tools",
     openMenu: "Open menu",
@@ -42,27 +42,31 @@ const en = {
   },
   home: {
     tagline: "Startup Finance & Fraud Analyzer",
-    lead: "Analyze a startup through its numbers. Fivisor combines financial health, fraud red flags and earnings-manipulation risk into one clear summary.",
-    ctaDemo: "Try the Demo",
-    ctaHow: "How It Works",
-    aboutTitle: "Due diligence, made legible",
+    headline: "Check a startup's numbers before you back it",
+    lead: "Fivisor scores runway and burn, tests a ledger for fraud patterns and screens two years of statements for earnings manipulation. Everything runs in your browser.",
+    ctaDemo: "Try it with example data",
+    ctaHow: "How it works",
+    aboutTitle: "What Fivisor checks",
     aboutText:
       "Fivisor is a financial analysis workbench for investors, founders, auditors and students. It reads a company from three angles, from the health of the business to the integrity of its records, and explains every finding in plain language.",
     pillars: [
       {
         title: "Financial health",
         text: "Runway, burn multiple, unit economics and growth efficiency, scored against the benchmarks investors use.",
+        methods: "Runway · Burn multiple · LTV:CAC · Rule of 40",
       },
       {
         title: "Fraud detection",
         text: "Forensic-accounting tests on transaction ledgers: Benford's Law, duplicate payments, split payments under approval limits and more.",
+        methods: "Benford's Law · Duplicates · Threshold splits",
       },
       {
         title: "Statement forensics",
         text: "Earnings-manipulation and distress models applied to two years of financial statements.",
+        methods: "Beneish M-Score · Altman Z″-Score",
       },
     ],
-    howTitle: "Three steps to a clear answer",
+    howTitle: "How a check runs",
     steps: [
       {
         title: "Bring the numbers",
@@ -77,16 +81,31 @@ const en = {
         text: "Every result comes with a score, a plain-language explanation and the benchmark it was judged against, so you know where to look next.",
       },
     ],
-    demoTitle: "Try it with your own figures",
+    demoTitle: "Pick a tool",
     demoLead: "Each tool opens with example data, so you can explore before entering your own.",
     openDemo: "Open tool",
     panel: {
-      label: "Example result",
-      title: "Startup Health Check",
-      open: "Open the analyzer",
+      label: "Example company",
+      open: "Open Startup Health",
+      cash: "Cash balance, next 36 months",
+      today: "Today",
+      month: (m: number) => `Month ${m}`,
     },
-    statement: "Every number leaves a trail.",
-    statementText: "Fivisor follows it, from monthly burn to the first digit of every payment.",
+    statement: "Every number leaves a trail",
+    statementText:
+      "In a ledger of honest payments, about 30% of amounts start with a 1 and fewer than 5% with a 9. Fivisor compares every ledger with that curve, known as Benford's Law, and shows where it bends.",
+    benford: {
+      title: "First digits in the example ledger",
+      expected: "Benford's Law",
+      observed: "Example ledger",
+      note: (n: string) => `${n} payments. The 9s run above the curve: 28 of them were split just under a $10,000 approval limit.`,
+      open: "Open Transaction Scan",
+    },
+    inputs: {
+      startup: "Monthly figures",
+      fraud: "A CSV ledger",
+      statements: "Two years of statements",
+    },
     demos: {
       startup:
         "Runway, net burn, burn multiple, LTV:CAC, CAC payback and the Rule of 40, with a 0–100 health score and a 36-month cash projection.",
@@ -318,8 +337,8 @@ const id: Dict = {
     home: "Beranda Fivisor",
     main: "Utama",
     about: "Tentang",
-    how: "Cara Kerja",
-    demo: "Demo",
+    how: "Cara kerja",
+    demo: "Alat",
     references: "Referensi",
     tools: "Alat",
     openMenu: "Buka menu",
@@ -336,27 +355,31 @@ const id: Dict = {
   },
   home: {
     tagline: "Analisis Keuangan & Fraud Startup",
-    lead: "Baca sebuah startup lewat angkanya. Fivisor menggabungkan kesehatan keuangan, tanda bahaya fraud dan risiko manipulasi laba dalam satu ringkasan yang jelas.",
-    ctaDemo: "Coba Demo",
-    ctaHow: "Cara Kerja",
-    aboutTitle: "Uji tuntas yang mudah dibaca",
+    headline: "Periksa angka startup sebelum Anda mendanainya",
+    lead: "Fivisor menilai runway dan burn, menguji buku transaksi untuk pola fraud, dan menyaring laporan keuangan dua tahun untuk manipulasi laba. Semuanya berjalan di browser Anda.",
+    ctaDemo: "Coba dengan data contoh",
+    ctaHow: "Cara kerja",
+    aboutTitle: "Apa yang diperiksa Fivisor",
     aboutText:
       "Fivisor adalah meja kerja analisis keuangan untuk investor, pendiri, auditor dan mahasiswa. Fivisor membaca perusahaan dari tiga sisi, dari kesehatan bisnis hingga integritas catatannya, dan menjelaskan setiap temuan dengan bahasa sederhana.",
     pillars: [
       {
         title: "Kesehatan keuangan",
         text: "Runway, burn multiple, unit economics dan efisiensi pertumbuhan, dinilai dengan tolok ukur yang dipakai investor.",
+        methods: "Runway · Burn multiple · LTV:CAC · Rule of 40",
       },
       {
         title: "Deteksi fraud",
         text: "Uji akuntansi forensik pada buku transaksi: Hukum Benford, pembayaran ganda, pembayaran yang dipecah di bawah batas persetujuan, dan lainnya.",
+        methods: "Hukum Benford · Duplikat · Pemecahan di bawah batas",
       },
       {
         title: "Forensik laporan",
         text: "Model manipulasi laba dan kesulitan keuangan yang diterapkan pada laporan keuangan dua tahun.",
+        methods: "Beneish M-Score · Altman Z″-Score",
       },
     ],
-    howTitle: "Tiga langkah menuju jawaban yang jelas",
+    howTitle: "Cara sebuah pemeriksaan berjalan",
     steps: [
       {
         title: "Siapkan angkanya",
@@ -371,16 +394,31 @@ const id: Dict = {
         text: "Setiap hasil dilengkapi skor, penjelasan sederhana dan tolok ukur penilaiannya, sehingga Anda tahu harus memeriksa apa berikutnya.",
       },
     ],
-    demoTitle: "Coba dengan angka Anda sendiri",
+    demoTitle: "Pilih alat",
     demoLead: "Setiap alat terbuka dengan data contoh, jadi Anda bisa menjelajah sebelum memasukkan angka sendiri.",
     openDemo: "Buka alat",
     panel: {
-      label: "Contoh hasil",
-      title: "Cek Kesehatan Startup",
-      open: "Buka analisis",
+      label: "Perusahaan contoh",
+      open: "Buka Kesehatan Startup",
+      cash: "Saldo kas, 36 bulan ke depan",
+      today: "Hari ini",
+      month: (m: number) => `Bulan ${m}`,
     },
-    statement: "Setiap angka meninggalkan jejak.",
-    statementText: "Fivisor menelusurinya, dari burn bulanan sampai digit pertama setiap pembayaran.",
+    statement: "Setiap angka meninggalkan jejak",
+    statementText:
+      "Dalam buku transaksi yang jujur, sekitar 30% jumlah diawali angka 1 dan kurang dari 5% diawali angka 9. Fivisor membandingkan setiap buku transaksi dengan kurva itu, yang dikenal sebagai Hukum Benford, dan menunjukkan di mana ia melenceng.",
+    benford: {
+      title: "Digit pertama di buku transaksi contoh",
+      expected: "Hukum Benford",
+      observed: "Buku transaksi contoh",
+      note: (n: string) => `${n} pembayaran. Angka 9 naik di atas kurva: 28 di antaranya dipecah tepat di bawah batas persetujuan $10,000.`,
+      open: "Buka Pemindaian Transaksi",
+    },
+    inputs: {
+      startup: "Angka bulanan",
+      fraud: "Buku transaksi CSV",
+      statements: "Laporan keuangan dua tahun",
+    },
     demos: {
       startup:
         "Runway, net burn, burn multiple, LTV:CAC, payback CAC dan Rule of 40, dengan skor kesehatan 0–100 dan proyeksi kas 36 bulan.",

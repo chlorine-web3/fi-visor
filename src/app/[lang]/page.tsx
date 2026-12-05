@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { Arrow, HeroPanel } from "@/components/HeroPanel";
-import { Medallion, TempleArt, VIGNETTES } from "@/components/illustrations";
-import { EnterOnce, LettersAssemble } from "@/components/motion";
+import { Arrow, ProductWindow } from "@/components/ProductWindow";
+import { TempleArt } from "@/components/illustrations";
+import { EnterOnce } from "@/components/motion";
+import type { Dict } from "@/i18n/dictionaries";
 import { pageLocale, pageMetadata, type LangParams } from "@/i18n/page";
+import { fmtNumber } from "@/lib/format";
+import { benfordFirstDigit, generateSampleCsv, type BenfordResult } from "@/lib/fraud";
 
 /** Citations stay in their original language; what each one is used for is translated (home.refUsed, same order). */
 const REFERENCES = [
@@ -19,8 +22,21 @@ const REFERENCES = [
   "Feld, B. (2015). The Rule of 40% for a Healthy SaaS Company. Feld Thoughts.",
 ];
 
-const NUMERALS = ["I", "II", "III"];
 const DEMOS = ["startup", "fraud", "statements"] as const;
+
+/** The first-digit test on the Transaction Scan's own example ledger (the amount is the third column). */
+function sampleBenford(): BenfordResult {
+  const amounts = generateSampleCsv()
+    .split("\n")
+    .slice(1)
+    .map((line) => {
+      const cells = line.split(",");
+      return Number(cells[cells.length - 2]);
+    });
+  return benfordFirstDigit(amounts);
+}
+
+const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 export async function generateMetadata(props: LangParams): Promise<Metadata> {
   const { lang, t } = await pageLocale(props);
@@ -30,108 +46,92 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 export default async function Home(props: LangParams) {
   const { lang, t } = await pageLocale(props);
   const h = t.home;
+  const benford = sampleBenford();
+
   return (
     <>
-      {/* Hero */}
-      <section
-        id={`hero-${lang}`}
-        data-enter=""
-        className="hero-sky relative isolate overflow-hidden border-b border-rule"
-        aria-labelledby={`hero-title-${lang}`}
-      >
+      {/* Hero: the headline on calm paper, the engraved temple beside it, the product rising from the fold */}
+      <section id={`hero-${lang}`} data-enter="" aria-labelledby={`hero-title-${lang}`} className="overflow-hidden">
         <EnterOnce target={`hero-${lang}`} />
-        <div className="halftone pointer-events-none absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
-        <Mountains />
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-14 sm:px-8 sm:pt-20 lg:min-h-[max(28rem,calc(100svh-84px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-10 lg:pt-0">
-          <div className="max-w-2xl self-center lg:py-10">
-            <h1 id={`hero-title-${lang}`} className="font-display font-semibold text-ink">
-              <span className="e-mask text-[clamp(3.6rem,10vw,8.25rem)] leading-[0.95] tracking-wide lg:text-[clamp(4.5rem,min(10vw,16svh),8.25rem)]">
-                <span className="e-line">FIVISOR</span>
-              </span>
-              <span className="e-mask mt-4 text-[clamp(1.55rem,3.2vw,2.6rem)] font-medium leading-tight lg:mt-[min(1rem,2svh)] lg:text-[clamp(1.6rem,min(3.2vw,5.4svh),2.6rem)]">
-                <span className="e-line" style={{ "--d": "80ms" } as CSSProperties}>
-                  {h.tagline}
-                </span>
-              </span>
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-12 lg:pt-20 short:pt-8">
+          <div className="max-w-xl">
+            <h1
+              id={`hero-title-${lang}`}
+              className="e-up text-balance font-serif text-[2.75rem] font-medium leading-[1.04] tracking-[-0.02em] sm:text-6xl lg:text-[clamp(3.25rem,min(4.8vw,10svh),4.5rem)]"
+            >
+              {h.headline}
             </h1>
-            <p className="e-up mt-6 max-w-xl text-xl leading-relaxed text-ink sm:text-[1.4rem] lg:mt-[min(1.5rem,3svh)] lg:text-[clamp(1.15rem,3svh,1.4rem)]" style={{ "--d": "420ms" } as CSSProperties}>
+            <p className="e-up mt-6 max-w-[36rem] text-lg leading-relaxed text-ink-2 sm:text-xl short:mt-4" style={delay(60)}>
               {h.lead}
             </p>
-            <div className="mt-9 grid gap-3 min-[420px]:flex min-[420px]:flex-wrap lg:mt-[min(2.25rem,4.5svh)]">
+            <div className="e-up mt-10 flex flex-col gap-3 min-[420px]:flex-row short:mt-7" style={delay(120)}>
               <Link
-                href={`#${t.anchors.demo}`}
-                className="btn-step e-up group inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-ink px-6 font-display text-lg font-semibold tracking-wide text-cream shadow-sm hover:bg-accent"
-                style={{ "--d": "480ms" } as CSSProperties}
+                href={`/${lang}/startup`}
+                className="btn-step group inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-base font-medium text-accent-ink hover:bg-accent-strong"
               >
                 {h.ctaDemo}
                 <Arrow />
               </Link>
               <Link
                 href={`#${t.anchors.how}`}
-                className="btn-step e-up inline-flex min-h-12 items-center justify-center rounded-md border-2 border-ink bg-page/40 px-6 font-display text-lg font-semibold tracking-wide text-ink hover:bg-ink hover:text-cream"
-                style={{ "--d": "540ms" } as CSSProperties}
+                className="btn-step inline-flex h-12 items-center justify-center rounded-lg border border-line bg-surface px-5 text-base font-medium text-ink hover:bg-surface-2"
               >
                 {h.ctaHow}
               </Link>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-[420px] self-end lg:max-w-none">
-            <TempleArt
-              id={`temple-${lang}`}
-              className="e-settle block h-auto w-full drop-shadow-[0_12px_24px_rgba(26,33,96,0.25)] lg:ml-auto lg:max-w-[calc((100svh-7.5rem)*0.915)]"
-            />
-            <HeroPanel
-              lang={lang}
-              t={t}
-              className="e-settle relative z-10 -mt-28 mb-8 sm:mx-6 lg:absolute lg:bottom-[clamp(2rem,9svh,5rem)] lg:left-0 lg:m-0 lg:w-[19rem] xl:-left-28"
-            />
+          <div className="mx-auto w-full max-w-[22rem] sm:max-w-[26rem] lg:mx-0 lg:max-w-none lg:self-end">
+            <TempleArt id={`temple-${lang}`} className="ml-auto block h-auto w-full lg:max-w-[calc((100svh-12rem)*0.915)]" />
           </div>
         </div>
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-8 lg:pt-0">
+          <ProductWindow lang={lang} t={t} />
+        </div>
       </section>
-      <div className="meander h-3.5 bg-cream" aria-hidden="true" />
 
       {/* About */}
-      <section id={t.anchors.about} className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
-        <SectionHeading eyebrow={t.nav.about} title={h.aboutTitle} />
-        <p className="max-w-3xl text-xl leading-relaxed text-ink-2">{h.aboutText}</p>
-        <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-rule bg-rule sm:mt-12 md:grid-cols-3">
-          {h.pillars.map((p, i) => (
-            <div key={p.title} className="bg-surface p-6 sm:p-7">
-              <Medallion kind={DEMOS[i]} className="mb-4 h-14 w-14" />
-              <h3 className="font-display text-2xl font-semibold">{p.title}</h3>
-              <p className="mt-2 text-ink-2">{p.text}</p>
-            </div>
-          ))}
+      <section id={t.anchors.about} className="border-t border-line">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+            <SectionTitle>{h.aboutTitle}</SectionTitle>
+            <p className="text-lg leading-relaxed text-ink-2">{h.aboutText}</p>
+          </div>
+          <div className="mt-14 grid border-t border-line md:grid-cols-3">
+            {h.pillars.map((p, i) => (
+              <div key={p.title} className={`py-8 md:px-8 md:first:pl-0 md:last:pr-0 ${i > 0 ? "border-t border-line md:border-l md:border-t-0" : ""}`}>
+                <h3 className="text-lg font-medium">{p.title}</h3>
+                <p className="mt-2 text-ink-2">{p.text}</p>
+                <p className="mt-4 text-sm text-muted">{p.methods}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Statement: the page's one scroll moment (letters-assemble) */}
-      <section className="statement-band relative isolate overflow-x-clip bg-ink text-cream" aria-labelledby={`statement-${lang}`}>
-        <div className="halftone-light pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
-        <div className="mx-auto flex min-h-[70svh] max-w-7xl flex-col justify-center px-4 py-24 sm:px-8 sm:py-32">
-          <div className="flex items-end justify-between gap-10">
-            <LettersAssemble id={`statement-${lang}`} text={h.statement} className="max-w-[14ch] text-gold" />
-            <BenfordMark className="mb-4 hidden w-72 shrink-0 lg:block xl:w-80" />
+      {/* Benford: the page's second moment, the example ledger against the curve */}
+      <section className="border-t border-line bg-surface-2/50" aria-labelledby={`benford-${lang}`}>
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <SectionTitle id={`benford-${lang}`}>{h.statement}</SectionTitle>
+            <p className="mt-6 text-lg leading-relaxed text-ink-2">{h.statementText}</p>
+            <Link href={`/${lang}/fraud`} className="group mt-8 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent hover:text-accent-strong">
+              {h.benford.open}
+              <Arrow />
+            </Link>
           </div>
-          <div className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-xl text-xl leading-relaxed text-cream/85 sm:text-2xl">{h.statementText}</p>
-            <div className="meander-light h-3.5 w-full sm:w-64" aria-hidden="true" />
-          </div>
+          <BenfordFigure result={benford} t={h.benford} />
         </div>
       </section>
 
       {/* How it works */}
-      <section id={t.anchors.how} className="border-y border-rule bg-cream/60">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
-          <SectionHeading eyebrow={t.nav.how} title={h.howTitle} />
-          <ol className="grid gap-10 md:grid-cols-3">
+      <section id={t.anchors.how} className="border-t border-line">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
+          <SectionTitle>{h.howTitle}</SectionTitle>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {h.steps.map((s, i) => (
-              <li key={s.title} className="relative">
-                <span className="flex items-center gap-4 font-display text-5xl font-semibold text-accent" aria-hidden="true">
-                  {NUMERALS[i]}
-                  <span className="h-px flex-1 bg-rule/60" />
-                </span>
-                <h3 className="mt-3 font-display text-2xl font-semibold">{s.title}</h3>
+              <li key={s.title} className="border-t border-ink/80 pt-5">
+                <span className="tabular text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="mt-3 text-lg font-medium">{s.title}</h3>
                 <p className="mt-2 text-ink-2">{s.text}</p>
               </li>
             ))}
@@ -139,47 +139,45 @@ export default async function Home(props: LangParams) {
         </div>
       </section>
 
-      {/* Demo */}
-      <section id={t.anchors.demo} className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
-        <SectionHeading eyebrow={t.nav.demo} title={h.demoTitle} />
-        <p className="-mt-4 mb-10 max-w-3xl text-lg text-ink-2">{h.demoLead}</p>
-        <div className="grid gap-5 sm:gap-6 md:grid-cols-3">
-          {DEMOS.map((d) => {
-            const Art = VIGNETTES[d];
-            return (
-              <Link
-                key={d}
-                href={`/${lang}/${d}`}
-                className="vg-card group flex flex-col overflow-hidden rounded-lg border border-rule bg-surface shadow-sm transition-[transform,border-color,box-shadow] duration-[180ms] ease-out hover:border-accent hover:shadow-[0_12px_24px_-8px_rgba(26,33,96,0.18)] motion-safe:hover:-translate-y-0.5"
-              >
-                <div className="border-b border-rule/60">
-                  <Art id={`vig-${d}-${lang}`} />
-                </div>
-                <div className="flex flex-1 flex-col p-6 sm:p-7">
-                  <h3 className="font-display text-2xl font-semibold group-hover:text-accent">{t.tools[d]}</h3>
-                  <p className="mt-2 flex-1 text-ink-2">{h.demos[d]}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 font-display text-lg font-semibold text-accent">
-                    <span className="link-draw">{h.openDemo}</span>
-                    <Arrow />
+      {/* Tools */}
+      <section id={t.anchors.demo} className="border-t border-line">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+            <SectionTitle>{h.demoTitle}</SectionTitle>
+            <p className="text-lg leading-relaxed text-ink-2 lg:pt-3">{h.demoLead}</p>
+          </div>
+          <ul className="mt-12 border-t border-line">
+            {DEMOS.map((d) => (
+              <li key={d} className="border-b border-line">
+                <Link
+                  href={`/${lang}/${d}`}
+                  className="group grid gap-2 py-6 transition-colors hover:bg-surface sm:-mx-4 sm:px-4 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,12rem)_1.5rem] md:items-baseline md:gap-8"
+                >
+                  <span className="text-lg font-medium text-ink">{t.tools[d]}</span>
+                  <span className="text-ink-2">{h.demos[d]}</span>
+                  <span className="text-sm text-muted">{h.inputs[d]}</span>
+                  <span className="hidden text-accent md:block">
+                    <Arrow className="h-5 w-5" />
                   </span>
-                </div>
-              </Link>
-            );
-          })}
+                  <span className="sr-only">{h.openDemo}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* References */}
-      <section id={t.anchors.references} className="border-t border-rule bg-cream/60">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
-          <SectionHeading eyebrow={t.nav.references} title={h.refTitle} />
-          <ol className="max-w-4xl space-y-4">
+      <section id={t.anchors.references} className="border-t border-line">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
+          <SectionTitle>{h.refTitle}</SectionTitle>
+          <ol className="mt-12 max-w-4xl">
             {REFERENCES.map((cite, i) => (
-              <li key={cite} className="flex gap-3 sm:gap-4">
-                <span className="tabular w-6 shrink-0 text-right font-display text-lg font-semibold text-accent">{i + 1}.</span>
+              <li key={cite} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-t border-line py-4">
+                <span className="tabular text-sm leading-6 text-muted">{i + 1}</span>
                 <div className="min-w-0 break-words">
-                  <p>{cite}</p>
-                  <p className="text-sm text-ink-2">
+                  <p className="leading-6">{cite}</p>
+                  <p className="mt-1 text-sm text-muted">
                     {h.usedIn} {h.refUsed[i]}
                   </p>
                 </div>
@@ -192,66 +190,85 @@ export default async function Home(props: LangParams) {
   );
 }
 
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+function SectionTitle({ children, id }: { children: string; id?: string }) {
   return (
-    <div className="mb-8">
-      <p className="flex items-center gap-3 font-display text-base font-semibold uppercase tracking-[0.2em] text-accent sm:text-lg">
-        <span className="h-px w-8 bg-accent" aria-hidden="true" />
-        {eyebrow}
-      </p>
-      <h2 className="mt-1 text-balance font-display text-[2.1rem] font-semibold leading-tight sm:text-5xl">{title}</h2>
-    </div>
+    <h2 id={id} className="text-balance font-serif text-[2.25rem] font-medium leading-[1.08] tracking-[-0.015em] sm:text-5xl">
+      {children}
+    </h2>
   );
 }
 
-/** Benford's first-digit curve drawn as an engraved gold bar chart: the "trail" the statement speaks of. */
-function BenfordMark({ className = "" }: { className?: string }) {
-  const p = [30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
+/**
+ * Observed first digits of the example ledger as neutral bars, Benford's expected share as one ink
+ * line; the digit that strays furthest above the curve carries the accent.
+ */
+function BenfordFigure({ result, t }: { result: BenfordResult; t: Dict["home"]["benford"] }) {
+  const W = 560;
+  const H = 300;
+  const L = 40;
+  const B = 28;
+  const T = 16;
+  const top = 0.35;
+  const bw = (W - L) / 9;
+  const y = (v: number) => T + (1 - v / top) * (H - B - T);
+  const x = (i: number) => L + i * bw + bw / 2;
+  const lead = result.digits.reduce((a, d) => (d.observed / d.expected > a.observed / a.expected ? d : a));
+  const curve = result.digits.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d.expected).toFixed(1)}`).join(" ");
+
   return (
-    <svg viewBox="0 0 280 200" className={className} aria-hidden="true">
-      <line x1="4" x2="276" y1="170" y2="170" stroke="#fce79a" strokeOpacity="0.6" />
-      {p.map((v, i) => {
-        const h = v * 5;
-        const x = 10 + i * 30;
-        return (
-          <g key={i}>
-            <rect x={x} y={170 - h} width="20" height={h} fill="#fce79a" fillOpacity={i === 0 ? 0.9 : 0.16} stroke="#fce79a" strokeOpacity="0.75" />
-            <text x={x + 10} y="192" textAnchor="middle" fill="#fce79a" fillOpacity="0.75" fontSize="15" fontFamily="var(--font-heading), serif">
-              {i + 1}
+    <figure className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <figcaption className="font-medium">{t.title}</figcaption>
+        <div className="flex gap-5 text-sm text-ink-2">
+          <span className="flex items-center gap-2">
+            <span className="h-3 w-3 rounded-[2px] bg-[var(--axis)] opacity-60" aria-hidden="true" />
+            {t.observed}
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="h-px w-4 bg-ink" aria-hidden="true" />
+            {t.expected}
+          </span>
+        </div>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-5 h-auto w-full" role="img" aria-label={result.digits.map((d) => `${d.digit}: ${(d.observed * 100).toFixed(1)}% / ${(d.expected * 100).toFixed(1)}%`).join(", ")}>
+        {[0, 0.1, 0.2, 0.3].map((v) => (
+          <g key={v}>
+            <line x1={L} x2={W} y1={y(v)} y2={y(v)} stroke="var(--grid)" />
+            <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">
+              {v * 100}%
             </text>
           </g>
-        );
-      })}
-      <path
-        d={p.map((v, i) => `${i ? "L" : "M"}${20 + i * 30},${170 - v * 5 - 10}`).join(" ")}
-        fill="none"
-        stroke="#fce79a"
-        strokeWidth="1.5"
-        strokeDasharray="3 4"
-      />
-    </svg>
-  );
-}
-
-/** Distant blue mountain range along the bottom of the hero, as in the print artwork. */
-function Mountains() {
-  return (
-    <svg
-      className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-24 w-full sm:h-32"
-      viewBox="0 0 1600 160"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M0 104 L70 92 L130 70 L175 84 L240 58 L300 80 L360 72 L430 88 L500 66 L560 50 L610 70 L680 78 L760 62 L820 74 L900 56 L960 68 L1030 84 L1100 70 L1170 82 L1240 76 L1310 96 L1400 88 L1480 98 L1600 92 V160 H0Z"
-        fill="#8592c6"
-        opacity="0.55"
-      />
-      <path
-        d="M0 128 L90 118 L170 106 L240 116 L330 102 L420 114 L520 108 L610 122 L720 112 L820 120 L930 108 L1040 118 L1150 112 L1260 124 L1380 116 L1480 124 L1600 118 V160 H0Z"
-        fill="#5a70c8"
-        opacity="0.85"
-      />
-    </svg>
+        ))}
+        {result.digits.map((d, i) => {
+          const isLead = d.digit === lead.digit;
+          return (
+            <g key={d.digit}>
+              <rect
+                x={x(i) - bw * 0.3}
+                y={y(d.observed)}
+                width={bw * 0.6}
+                height={y(0) - y(d.observed)}
+                rx={2}
+                fill={isLead ? "var(--accent)" : "var(--axis)"}
+                opacity={isLead ? 1 : 0.45}
+              />
+              {isLead && (
+                <text x={x(i)} y={y(d.observed) - 8} textAnchor="middle" fontSize="12" fontWeight={500} fill="var(--accent)">
+                  {(d.observed * 100).toFixed(1)}%
+                </text>
+              )}
+              <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill={isLead ? "var(--ink)" : "var(--muted)"}>
+                {d.digit}
+              </text>
+            </g>
+          );
+        })}
+        <path d={curve} fill="none" stroke="var(--ink)" strokeWidth={1.5} strokeLinejoin="round" />
+        {result.digits.map((d, i) => (
+          <circle key={d.digit} cx={x(i)} cy={y(d.expected)} r={2.5} fill="var(--surface)" stroke="var(--ink)" strokeWidth={1.5} />
+        ))}
+      </svg>
+      <p className="mt-4 text-sm text-ink-2">{t.note(fmtNumber(result.n, 0))}</p>
+    </figure>
   );
 }

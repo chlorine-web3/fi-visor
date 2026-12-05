@@ -99,7 +99,7 @@ export function BenfordChart({ digits }: { digits: BenfordDigit[] }) {
               transform: hover > 5 ? "translateX(calc(-100% - 12px))" : "translateX(12px)",
             }}
           >
-            <p className="mb-1 font-semibold">
+            <p className="mb-1 font-medium">
               {c.digit} {h.digit}
             </p>
             <p className="tabular flex justify-between gap-4">

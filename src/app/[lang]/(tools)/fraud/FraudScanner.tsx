@@ -196,7 +196,7 @@ export function FraudScanner() {
       {data && (
         <Card>
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-2xl font-semibold">{f.columnsTitle}</h2>
+            <h2 className="text-xl font-medium">{f.columnsTitle}</h2>
             {data.parseWarnings > 0 && <p className="text-sm text-ink-2">{f.parseWarnings(data.parseWarnings)}</p>}
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -292,9 +292,9 @@ export function FraudScanner() {
           <div className="grid gap-4 lg:grid-cols-3">
             <Card>
               <p className="text-sm text-ink-2">{f.riskTitle}</p>
-              <p className="font-display text-6xl font-semibold leading-none [font-variant-numeric:lining-nums]">
-                {result.riskScore}
-                <span className="text-xl font-normal text-ink-2"> / 100</span>
+              <p className="tabular text-5xl font-medium leading-none tracking-[-0.02em]">
+                <span className="ledger-total">{result.riskScore}</span>
+                <span className="text-xl font-normal text-muted"> / 100</span>
               </p>
               <div className="my-3">
                 <ScoreMeter value={result.riskScore} tone={riskTone} label={f.riskTitle} />
@@ -312,7 +312,7 @@ export function FraudScanner() {
               </dl>
             </Card>
             <Card className="lg:col-span-2">
-              <h2 className="text-2xl font-semibold">{f.testsTitle}</h2>
+              <h2 className="text-xl font-medium">{f.testsTitle}</h2>
               <p className="mb-3 text-sm text-ink-2">{f.testsHint}</p>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {(Object.keys(TEST_LABELS) as TestKey[]).map((k) => {
@@ -343,8 +343,8 @@ export function FraudScanner() {
                             {unavailable ? f.needColumn[k === "weekend" ? "date" : k === "duplicateRef" ? "ref" : "dateOrVendor"] : f.testHelp[k]}
                           </span>
                           {!unavailable && n > 0 && (
-                            <span className="mt-1.5 block text-xs font-semibold text-accent">
-                              {active ? `✓ ${f.filterOn}` : `${f.filterOff} →`}
+                            <span className="mt-1.5 block text-xs font-medium text-accent">
+                              {active ? f.filterOn : f.filterOff}
                             </span>
                           )}
                         </span>
@@ -371,7 +371,7 @@ export function FraudScanner() {
           <Card>
             <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-semibold">{f.benfordTitle}</h2>
+                <h2 className="text-xl font-medium">{f.benfordTitle}</h2>
                 <p className="max-w-2xl text-sm text-ink-2">{f.benfordIntro}</p>
               </div>
               <StatusBadge tone={BENFORD_TONE[result.benford.conformity]}>{f.benford[result.benford.conformity].label}</StatusBadge>
@@ -430,7 +430,7 @@ export function FraudScanner() {
           <Card>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-semibold">{f.flaggedTitle}</h2>
+                <h2 className="text-xl font-medium">{f.flaggedTitle}</h2>
                 <p className="text-sm text-ink-2">
                   {filter === "all" ? f.allFlags : TEST_LABELS[filter]} · {f.flaggedSummary(fmtNumber(visible.length, 0))}
                   {visible.length > TABLE_LIMIT && ` · ${f.showingFirst(TABLE_LIMIT)}`}

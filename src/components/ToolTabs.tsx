@@ -21,8 +21,8 @@ export function ToolTabs() {
   }, [pathname]);
 
   return (
-    <nav ref={navRef} aria-label={t.tools.navLabel} className="relative -mx-4 mb-6 overflow-x-auto border-b border-rule px-4 sm:mx-0 sm:mb-8 sm:px-0">
-      <ul className="-mb-px flex gap-x-1">
+    <nav ref={navRef} aria-label={t.tools.navLabel} className="relative -mx-4 mb-8 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:mb-10 sm:px-0">
+      <ul className="-mb-px flex gap-x-6">
         {TOOL_SLUGS.map((s) => {
           const href = `/${lang}/${s}`;
           const active = pathname === href;
@@ -31,8 +31,8 @@ export function ToolTabs() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 font-display text-base font-semibold transition-colors sm:px-4 sm:text-lg ${
-                  active ? "border-accent text-accent" : "border-transparent text-ink-2 hover:border-rule hover:text-ink"
+                className={`inline-flex min-h-11 items-center whitespace-nowrap border-b px-0.5 text-[0.9375rem] transition-colors ${
+                  active ? "border-ink font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink"
                 }`}
               >
                 {t.tools[s]}

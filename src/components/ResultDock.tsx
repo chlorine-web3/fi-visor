@@ -48,7 +48,7 @@ export function ResultDock({
     <div
       inert={!show}
       aria-hidden={!show}
-      className={`fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-cream/95 shadow-[0_-4px_16px_rgba(26,33,96,0.12)] backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none ${
+      className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-page/95 shadow-[0_-8px_24px_rgba(25,28,53,0.06)] backdrop-blur-sm transition-transform duration-200 motion-reduce:transition-none ${
         show ? "translate-y-0" : "translate-y-full"
       } ${className}`}
     >
@@ -57,7 +57,7 @@ export function ResultDock({
         <button
           type="button"
           onClick={jump}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md bg-ink px-4 font-display text-base font-semibold tracking-wide text-cream transition-colors hover:bg-accent"
+          className="btn-step inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-accent px-4 text-[0.9375rem] font-medium text-accent-ink hover:bg-accent-strong"
         >
           {label} <span aria-hidden="true" className="ml-1">↓</span>
         </button>

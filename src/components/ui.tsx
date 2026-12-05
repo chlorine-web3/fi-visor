@@ -3,17 +3,14 @@ import type { ReactNode } from "react";
 export type Tone = "good" | "warn" | "serious" | "bad" | "neutral";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-lg border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(26,33,96,0.06)] ${className}`}>{children}</section>;
+  return <section className={`rounded-xl border border-line bg-surface p-5 sm:p-6 ${className}`}>{children}</section>;
 }
 
-export function PageHeader({ title, lead, icon }: { title: string; lead: ReactNode; icon?: ReactNode }) {
+export function PageHeader({ title, lead }: { title: string; lead: ReactNode }) {
   return (
-    <div className="mb-6 flex items-start gap-4 sm:gap-5">
-      {icon}
-      <div className="min-w-0 space-y-2">
-        <h1 className="text-balance font-display text-[2.1rem] font-semibold leading-tight sm:text-5xl">{title}</h1>
-        <p className="max-w-3xl text-lg text-ink-2">{lead}</p>
-      </div>
+    <div className="mb-8 max-w-3xl space-y-3">
+      <h1 className="text-balance font-serif text-[2.5rem] font-medium leading-[1.05] tracking-[-0.01em] sm:text-[3.25rem]">{title}</h1>
+      <p className="text-lg leading-relaxed text-ink-2">{lead}</p>
     </div>
   );
 }
@@ -26,40 +23,25 @@ const TONE_COLOR: Record<Tone, string> = {
   neutral: "var(--axis)",
 };
 
-/** Status indicator: icon + text label so meaning never depends on color alone. */
+/** Status: a small mark in its semantic colour plus a text label, so meaning never depends on colour alone. */
 export function StatusBadge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-2 px-2 py-0.5 text-xs font-medium text-ink">
-      <StatusIcon tone={tone} />
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-ink-2">
+      <StatusIcon tone={tone} size={10} />
       {children}
     </span>
   );
 }
 
-export function StatusIcon({ tone, size = 12 }: { tone: Tone; size?: number }) {
+/** Status mark: a different small shape per tone (circle, triangle, square, ring) in its semantic colour. */
+export function StatusIcon({ tone, size = 10 }: { tone: Tone; size?: number }) {
   const c = TONE_COLOR[tone];
   return (
-    <svg width={size} height={size} viewBox="0 0 12 12" aria-hidden="true" className="shrink-0">
-      {tone === "good" && (
-        <>
-          <circle cx="6" cy="6" r="6" fill={c} />
-          <path d="M3.3 6.2 5.1 8 8.8 4.2" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        </>
-      )}
-      {(tone === "warn" || tone === "serious") && (
-        <>
-          <path d="M6 0.6 11.6 11H0.4Z" fill={c} />
-          <rect x="5.3" y="4" width="1.4" height="3.6" rx="0.7" fill="#0b0b0b" />
-          <circle cx="6" cy="9.2" r="0.8" fill="#0b0b0b" />
-        </>
-      )}
-      {tone === "bad" && (
-        <>
-          <circle cx="6" cy="6" r="6" fill={c} />
-          <path d="M4 4 8 8M8 4 4 8" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
-        </>
-      )}
-      {tone === "neutral" && <circle cx="6" cy="6" r="5" fill="none" stroke={c} strokeWidth="2" />}
+    <svg width={size} height={size} viewBox="0 0 10 10" aria-hidden="true" className="shrink-0">
+      {tone === "good" && <circle cx="5" cy="5" r="4" fill={c} />}
+      {(tone === "warn" || tone === "serious") && <path d="M5 0.8 9.4 9H0.6Z" fill={c} />}
+      {tone === "bad" && <rect x="1" y="1" width="8" height="8" rx="1" fill={c} />}
+      {tone === "neutral" && <circle cx="5" cy="5" r="3.5" fill="none" stroke={c} strokeWidth="1.5" />}
     </svg>
   );
 }
@@ -74,7 +56,7 @@ export function ScoreMeter({ value, tone, label }: { value: number; tone: Tone; 
       aria-valuemax={100}
       aria-valuenow={Math.round(v)}
       aria-label={label}
-      className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
     >
       <div className="h-full rounded-full" style={{ width: `${v}%`, background: TONE_COLOR[tone] }} />
     </div>
@@ -95,11 +77,11 @@ export function Button({
   disabled?: boolean;
 }) {
   const base =
-    "btn-step inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-1.5 font-display text-base font-semibold tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
+    "btn-step inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-1.5 text-[0.9375rem] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
   const styles =
     variant === "primary"
-      ? "bg-ink text-cream hover:bg-accent"
-      : "border border-ink/40 bg-surface text-ink hover:bg-surface-2";
+      ? "bg-accent text-accent-ink hover:bg-accent-strong"
+      : "border border-line bg-surface text-ink hover:bg-surface-2";
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${styles}`}>
       {children}
@@ -110,7 +92,7 @@ export function Button({
 export function ErrorList({ errors, title }: { errors: string[]; title: string }) {
   if (!errors.length) return null;
   return (
-    <div role="alert" className="rounded-lg border border-line bg-surface-2 p-3 text-sm">
+    <div role="alert" className="rounded-lg border border-line bg-surface-2 p-4 text-sm">
       <p className="mb-1 flex items-center gap-2 font-medium">
         <StatusIcon tone="bad" /> {title}
       </p>
@@ -142,11 +124,11 @@ export function NumberField({
 }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-sm text-ink-2">
         {label}
       </label>
-      <div className="flex items-center rounded-lg border border-line bg-surface focus-within:outline-2 focus-within:outline-accent">
-        {prefix && <span className="pl-3 text-sm text-ink-2">{prefix}</span>}
+      <div className="flex items-center rounded-lg border border-line bg-surface transition-colors focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-accent/20">
+        {prefix && <span className="pl-3 text-sm text-muted">{prefix}</span>}
         <input
           id={id}
           inputMode="decimal"
@@ -155,12 +137,12 @@ export function NumberField({
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => onChange(fmtInput(value))}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="tabular min-h-11 w-full min-w-0 bg-transparent px-3 py-2 outline-none"
+          className="tabular min-h-10 w-full min-w-0 bg-transparent px-3 py-2 outline-none"
         />
-        {suffix && <span className="whitespace-nowrap pr-3 text-sm text-ink-2">{suffix}</span>}
+        {suffix && <span className="whitespace-nowrap pr-3 text-sm text-muted">{suffix}</span>}
       </div>
       {hint && (
-        <p id={`${id}-hint`} className="text-xs text-ink-2">
+        <p id={`${id}-hint`} className="text-xs text-muted">
           {hint}
         </p>
       )}

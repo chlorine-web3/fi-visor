@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Cormorant_Garamond, Crimson_Pro } from "next/font/google";
+import { Cormorant_Garamond, IBM_Plex_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { ColumnLogo } from "@/components/ColumnLogo";
 import { LangProvider } from "@/components/LangProvider";
@@ -9,16 +9,18 @@ import { hasLocale, LOCALES } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 import "../globals.css";
 
+// The engraved serif, for large headlines only
 const heading = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500"],
   variable: "--font-heading",
   display: "swap",
 });
 
-const body = Crimson_Pro({
+// The interface face: text, labels, buttons and figures
+const body = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   variable: "--font-body",
   display: "swap",
 });
@@ -49,7 +51,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
 }
 
 export const viewport: Viewport = {
-  themeColor: "#e9deb1",
+  themeColor: "#f6f2e9",
 };
 
 export default async function RootLayout({ children, params }: Props) {
@@ -70,14 +72,13 @@ export default async function RootLayout({ children, params }: Props) {
           <main id={`main-${lang}`} className="flex-1">
             {children}
           </main>
-          <div className="meander h-3.5 bg-cream" aria-hidden="true" />
-          <footer className="bg-cream">
-            <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-ink-2 sm:flex-row sm:items-start sm:justify-between sm:px-8">
-              <div className="flex items-center gap-2 text-ink">
-                <ColumnLogo className="h-7 w-7" />
-                <span className="font-display text-xl font-bold tracking-wide">FIVISOR</span>
+          <footer className="border-t border-line">
+            <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 text-sm text-ink-2 sm:flex-row sm:items-start sm:justify-between sm:px-8">
+              <div className="flex items-center gap-2 text-accent">
+                <ColumnLogo className="h-6 w-6" />
+                <span className="font-serif text-xl font-medium tracking-[0.04em] text-ink">FIVISOR</span>
               </div>
-              <div className="max-w-2xl space-y-1">
+              <div className="max-w-2xl space-y-2">
                 <p>
                   <strong className="text-ink">{t.footer.privacyLabel}</strong> {t.footer.privacy}
                 </p>
