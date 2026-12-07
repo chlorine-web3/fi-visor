@@ -7,7 +7,7 @@ import { ColumnLogo } from "@/components/ColumnLogo";
 import { useDict, useLang } from "@/components/LangProvider";
 import { LOCALE_COOKIE, LOCALES, switchLocalePath, type Locale } from "@/i18n/config";
 
-export const TOOL_SLUGS = ["startup", "fraud", "statements"] as const;
+export const TOOL_SLUGS = ["umkm", "startup", "fraud", "statements"] as const;
 
 function rememberLocale(l: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
@@ -56,6 +56,7 @@ export function SiteHeader() {
     { href: `/${lang}#${t.anchors.about}`, label: t.nav.about },
     { href: `/${lang}#${t.anchors.how}`, label: t.nav.how },
     { href: `/${lang}#${t.anchors.demo}`, label: t.nav.demo, active: inTools },
+    { href: `/${lang}/data`, label: t.nav.data, active: pathname === `/${lang}/data` },
     { href: `/${lang}#${t.anchors.references}`, label: t.nav.references },
   ];
 
@@ -80,7 +81,7 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label={t.nav.main} className="hidden md:block">
-          <ul className="flex items-center gap-x-8 text-[0.9375rem]">
+          <ul className="flex items-center gap-x-6 text-[0.9375rem] lg:gap-x-8">
             {links.map((l) => (
               <li key={l.href}>
                 <Link

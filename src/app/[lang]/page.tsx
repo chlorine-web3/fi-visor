@@ -4,37 +4,43 @@ import Link from "next/link";
 import { Arrow, ProductWindow } from "@/components/ProductWindow";
 import { TempleArt } from "@/components/illustrations";
 import { EnterOnce } from "@/components/motion";
+import { StatusIcon } from "@/components/ui";
+import { zoneTone } from "@/components/umkm";
+import { TEST_CASES } from "@/data/dataset";
 import type { Dict } from "@/i18n/dictionaries";
 import { pageLocale, pageMetadata, type LangParams } from "@/i18n/page";
-import { fmtNumber } from "@/lib/format";
-import { benfordFirstDigit, generateSampleCsv, type BenfordResult } from "@/lib/fraud";
+import { analyzeUmkm, INDICATORS, type UmkmStatus } from "@/lib/umkm";
 
-/** Citations stay in their original language; what each one is used for is translated (home.refUsed, same order). */
-const REFERENCES = [
-  "Benford, F. (1938). The law of anomalous numbers. Proceedings of the American Philosophical Society, 78(4), 551–572.",
-  "Nigrini, M. J. (2012). Benford's Law: Applications for Forensic Accounting, Auditing, and Fraud Detection. Wiley.",
-  "Iglewicz, B., & Hoaglin, D. C. (1993). How to Detect and Handle Outliers. ASQC Quality Press.",
-  "Association of Certified Fraud Examiners (2024). Occupational Fraud 2024: A Report to the Nations.",
-  "Beneish, M. D. (1999). The detection of earnings manipulation. Financial Analysts Journal, 55(5), 24–36.",
-  "Altman, E. I. (1968). Financial ratios, discriminant analysis and the prediction of corporate bankruptcy. The Journal of Finance, 23(4), 589–609.",
-  "Altman, E. I., & Hotchkiss, E. (2006). Corporate Financial Distress and Bankruptcy (3rd ed.). Wiley.",
-  "Sacks, D. (2020). The Burn Multiple. Craft Ventures.",
-  "Feld, B. (2015). The Rule of 40% for a Healthy SaaS Company. Feld Thoughts.",
+/**
+ * Citations stay in their original language; what each one is used for is translated (home.refUsed, same order).
+ * `verify` marks sources the group's dataset labels as needing human verification (V).
+ */
+const REFERENCES: { cite: string; verify?: boolean }[] = [
+  { cite: "Peraturan Pemerintah Nomor 50 Tahun 2022 tentang Tata Cara Pelaksanaan Hak dan Pemenuhan Kewajiban Perpajakan." },
+  { cite: "Undang-Undang Nomor 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana." },
+  { cite: "Undang-Undang Nomor 20 Tahun 2008 tentang Usaha Mikro, Kecil, dan Menengah." },
+  { cite: "Undang-Undang Nomor 8 Tahun 1999 tentang Perlindungan Konsumen." },
+  { cite: "Undang-Undang Nomor 6 Tahun 1983 tentang Ketentuan Umum dan Tata Cara Perpajakan, sebagaimana telah diubah.", verify: true },
+  { cite: "Peraturan Pemerintah Nomor 55 Tahun 2022, sebagaimana diubah dengan Peraturan Pemerintah Nomor 20 Tahun 2026.", verify: true },
+  { cite: "Kitab Undang-Undang Hukum Perdata (Burgerlijk Wetboek).", verify: true },
+  { cite: "Undang-Undang Nomor 40 Tahun 2007 tentang Perseroan Terbatas." },
+  { cite: "Undang-Undang Nomor 1 Tahun 2024 tentang Perubahan Kedua atas Undang-Undang Nomor 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik." },
+  { cite: "Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi." },
+  { cite: "Peraturan Pemerintah Nomor 28 Tahun 2025 tentang Penyelenggaraan Perizinan Berusaha Berbasis Risiko.", verify: true },
+  { cite: "Ikatan Akuntan Indonesia. SAK EMKM; PSAK 2, 14, 16, 71 dan 72." },
+  { cite: "Benford, F. (1938). The law of anomalous numbers. Proceedings of the American Philosophical Society, 78(4), 551–572." },
+  { cite: "Nigrini, M. J. (2012). Benford's Law: Applications for Forensic Accounting, Auditing, and Fraud Detection. Wiley." },
+  { cite: "Iglewicz, B., & Hoaglin, D. C. (1993). How to Detect and Handle Outliers. ASQC Quality Press." },
+  { cite: "Association of Certified Fraud Examiners (2024). Occupational Fraud 2024: A Report to the Nations." },
+  { cite: "Beneish, M. D. (1999). The detection of earnings manipulation. Financial Analysts Journal, 55(5), 24–36." },
+  { cite: "Altman, E. I. (1968). Financial ratios, discriminant analysis and the prediction of corporate bankruptcy. The Journal of Finance, 23(4), 589–609." },
+  { cite: "Altman, E. I., & Hotchkiss, E. (2006). Corporate Financial Distress and Bankruptcy (3rd ed.). Wiley." },
+  { cite: "Sacks, D. (2020). The Burn Multiple. Craft Ventures." },
+  { cite: "Feld, B. (2015). The Rule of 40% for a Healthy SaaS Company. Feld Thoughts." },
 ];
 
-const DEMOS = ["startup", "fraud", "statements"] as const;
-
-/** The first-digit test on the Transaction Scan's own example ledger (the amount is the third column). */
-function sampleBenford(): BenfordResult {
-  const amounts = generateSampleCsv()
-    .split("\n")
-    .slice(1)
-    .map((line) => {
-      const cells = line.split(",");
-      return Number(cells[cells.length - 2]);
-    });
-  return benfordFirstDigit(amounts);
-}
+const DEMOS = ["umkm", "startup", "fraud", "statements"] as const;
+const ZONES = ["sehat", "waspada", "berisiko"] as const;
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
@@ -46,7 +52,6 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 export default async function Home(props: LangParams) {
   const { lang, t } = await pageLocale(props);
   const h = t.home;
-  const benford = sampleBenford();
 
   return (
     <>
@@ -66,7 +71,7 @@ export default async function Home(props: LangParams) {
             </p>
             <div className="e-up mt-10 flex flex-col gap-3 min-[420px]:flex-row short:mt-7" style={delay(120)}>
               <Link
-                href={`/${lang}/startup`}
+                href={`/${lang}/umkm`}
                 className="btn-step group inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-accent px-5 text-base font-medium text-accent-ink hover:bg-accent-strong"
               >
                 {h.ctaDemo}
@@ -89,53 +94,47 @@ export default async function Home(props: LangParams) {
         </div>
       </section>
 
-      {/* About */}
+      {/* The four indicators and their zones */}
       <section id={t.anchors.about} className="border-t border-line">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
             <SectionTitle>{h.aboutTitle}</SectionTitle>
-            <p className="text-lg leading-relaxed text-ink-2">{h.aboutText}</p>
+            <p className="text-lg leading-relaxed text-ink-2 lg:pt-3">{h.aboutText}</p>
           </div>
-          <div className="mt-14 grid border-t border-line md:grid-cols-3">
-            {h.pillars.map((p, i) => (
-              <div key={p.title} className={`py-8 md:px-8 md:first:pl-0 md:last:pr-0 ${i > 0 ? "border-t border-line md:border-l md:border-t-0" : ""}`}>
-                <h3 className="text-lg font-medium">{p.title}</h3>
-                <p className="mt-2 text-ink-2">{p.text}</p>
-                <p className="mt-4 text-sm text-muted">{p.methods}</p>
-              </div>
-            ))}
-          </div>
+          <RulesTable t={t} />
+          <p className="mt-8 max-w-3xl text-ink-2">{h.statusRule}</p>
         </div>
       </section>
 
-      {/* Benford: the page's second moment, the example ledger against the curve */}
-      <section className="border-t border-line bg-surface-2/50" aria-labelledby={`benford-${lang}`}>
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div>
-            <SectionTitle id={`benford-${lang}`}>{h.statement}</SectionTitle>
-            <p className="mt-6 text-lg leading-relaxed text-ink-2">{h.statementText}</p>
-            <Link href={`/${lang}/fraud`} className="group mt-8 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent hover:text-accent-strong">
-              {h.benford.open}
-              <Arrow />
-            </Link>
-          </div>
-          <BenfordFigure result={benford} t={h.benford} />
-        </div>
-      </section>
-
-      {/* How it works */}
+      {/* The three decisions */}
       <section id={t.anchors.how} className="border-t border-line">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
           <SectionTitle>{h.howTitle}</SectionTitle>
           <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {h.steps.map((s, i) => (
-              <li key={s.title} className="border-t border-ink/80 pt-5">
+              <li key={s.title} className="flex flex-col border-t border-ink/80 pt-5">
                 <span className="tabular text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-3 text-lg font-medium">{s.title}</h3>
                 <p className="mt-2 text-ink-2">{s.text}</p>
+                <p className="mt-4 text-sm text-muted">{s.methods}</p>
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* The page's second moment: every test case of the group's dataset, recomputed */}
+      <section className="border-t border-line bg-surface-2/50" aria-labelledby={`cases-${lang}`}>
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <SectionTitle id={`cases-${lang}`}>{h.statement}</SectionTitle>
+            <p className="mt-6 text-lg leading-relaxed text-ink-2">{h.statementText}</p>
+            <Link href={`/${lang}/data`} className="group mt-8 inline-flex min-h-11 items-center gap-1.5 font-medium text-accent hover:text-accent-strong">
+              {h.cases.open}
+              <Arrow />
+            </Link>
+          </div>
+          <CasesFigure t={t} />
         </div>
       </section>
 
@@ -172,13 +171,19 @@ export default async function Home(props: LangParams) {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
           <SectionTitle>{h.refTitle}</SectionTitle>
           <ol className="mt-12 max-w-4xl">
-            {REFERENCES.map((cite, i) => (
-              <li key={cite} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-t border-line py-4">
+            {REFERENCES.map((r, i) => (
+              <li key={r.cite} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-t border-line py-4">
                 <span className="tabular text-sm leading-6 text-muted">{i + 1}</span>
                 <div className="min-w-0 break-words">
-                  <p className="leading-6">{cite}</p>
+                  <p className="leading-6">{r.cite}</p>
                   <p className="mt-1 text-sm text-muted">
                     {h.usedIn} {h.refUsed[i]}
+                    {r.verify && (
+                      <span className="ml-2 inline-flex items-center gap-1.5 text-ink-2">
+                        <StatusIcon tone="warn" size={8} />
+                        {h.verify}
+                      </span>
+                    )}
                   </p>
                 </div>
               </li>
@@ -198,77 +203,79 @@ function SectionTitle({ children, id }: { children: string; id?: string }) {
   );
 }
 
-/**
- * Observed first digits of the example ledger as neutral bars, Benford's expected share as one ink
- * line; the digit that strays furthest above the curve carries the accent.
- */
-function BenfordFigure({ result, t }: { result: BenfordResult; t: Dict["home"]["benford"] }) {
-  const W = 560;
-  const H = 300;
-  const L = 40;
-  const B = 28;
-  const T = 16;
-  const top = 0.35;
-  const bw = (W - L) / 9;
-  const y = (v: number) => T + (1 - v / top) * (H - B - T);
-  const x = (i: number) => L + i * bw + bw / 2;
-  const lead = result.digits.reduce((a, d) => (d.observed / d.expected > a.observed / a.expected ? d : a));
-  const curve = result.digits.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d.expected).toFixed(1)}`).join(" ");
+/** The thresholds of the Aturan sheet: a table from md up, one block per indicator below it. */
+function RulesTable({ t }: { t: Dict }) {
+  const u = t.umkm;
+  return (
+    <div className="mt-14 border-t border-line">
+      <div className="hidden grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] gap-8 border-b border-line py-3 text-sm text-ink-2 md:grid">
+        <span>{t.home.indicatorCol}</span>
+        {ZONES.map((z) => (
+          <span key={z} className="flex items-center gap-2">
+            <StatusIcon tone={zoneTone(z)} />
+            {u.zones[z]}
+          </span>
+        ))}
+      </div>
+      {INDICATORS.map((k) => {
+        const ind = u.indicators[k];
+        return (
+          <div key={k} className="grid gap-3 border-b border-line py-5 md:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] md:gap-8">
+            <div>
+              <h3 className="text-lg font-medium">{ind.name}</h3>
+              <p className="tabular mt-0.5 text-sm text-muted">{ind.formula}</p>
+            </div>
+            <dl className="contents">
+              {ZONES.map((z) => (
+                <div key={z} className="flex items-baseline gap-3 md:block">
+                  <dt className="flex w-24 shrink-0 items-center gap-2 text-sm text-ink-2 md:sr-only">
+                    <StatusIcon tone={zoneTone(z)} />
+                    {u.zones[z]}
+                  </dt>
+                  <dd className="tabular text-ink">{ind[z]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** All 30 test cases as a ledger of marks: Fivisor's status for each, checked against the dataset's label. */
+function CasesFigure({ t }: { t: Dict }) {
+  const u = t.umkm;
+  const rows = TEST_CASES.map((w) => {
+    const status = analyzeUmkm(w).status;
+    return { code: w.code, status, ok: status === (w.label.toLowerCase() as UmkmStatus), edge: Number(w.code.slice(1)) > 20 };
+  });
+  const matched = rows.filter((r) => r.ok).length;
 
   return (
     <figure className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <figcaption className="font-medium">{t.title}</figcaption>
-        <div className="flex gap-5 text-sm text-ink-2">
-          <span className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-[2px] bg-[var(--axis)] opacity-60" aria-hidden="true" />
-            {t.observed}
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-px w-4 bg-ink" aria-hidden="true" />
-            {t.expected}
-          </span>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <figcaption className="font-medium">{t.home.cases.title}</figcaption>
+        <p className="tabular text-4xl font-medium leading-none tracking-[-0.02em]">
+          <span className="ledger-total">{matched}</span>
+          <span className="text-lg font-normal text-muted"> / {rows.length}</span>
+        </p>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="mt-5 h-auto w-full" role="img" aria-label={result.digits.map((d) => `${d.digit}: ${(d.observed * 100).toFixed(1)}% / ${(d.expected * 100).toFixed(1)}%`).join(", ")}>
-        {[0, 0.1, 0.2, 0.3].map((v) => (
-          <g key={v}>
-            <line x1={L} x2={W} y1={y(v)} y2={y(v)} stroke="var(--grid)" />
-            <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="var(--muted)">
-              {v * 100}%
-            </text>
-          </g>
+      <ul className="mt-6 grid grid-cols-3 gap-2 min-[420px]:grid-cols-5 sm:grid-cols-6">
+        {rows.map((r) => (
+          <li key={r.code} className={`rounded-lg border px-2.5 py-2 ${r.edge ? "border-accent/40" : "border-line"}`}>
+            <span className={`tabular block text-sm ${r.edge ? "text-accent" : "text-ink"}`}>{r.code}</span>
+            <span className="mt-1 flex items-center gap-1.5 text-xs text-ink-2">
+              <StatusIcon tone={zoneTone(r.status)} size={8} />
+              {u.zones[r.status]}
+              {!r.ok && <span className="text-critical-ink">≠</span>}
+            </span>
+          </li>
         ))}
-        {result.digits.map((d, i) => {
-          const isLead = d.digit === lead.digit;
-          return (
-            <g key={d.digit}>
-              <rect
-                x={x(i) - bw * 0.3}
-                y={y(d.observed)}
-                width={bw * 0.6}
-                height={y(0) - y(d.observed)}
-                rx={2}
-                fill={isLead ? "var(--accent)" : "var(--axis)"}
-                opacity={isLead ? 1 : 0.45}
-              />
-              {isLead && (
-                <text x={x(i)} y={y(d.observed) - 8} textAnchor="middle" fontSize="12" fontWeight={500} fill="var(--accent)">
-                  {(d.observed * 100).toFixed(1)}%
-                </text>
-              )}
-              <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill={isLead ? "var(--ink)" : "var(--muted)"}>
-                {d.digit}
-              </text>
-            </g>
-          );
-        })}
-        <path d={curve} fill="none" stroke="var(--ink)" strokeWidth={1.5} strokeLinejoin="round" />
-        {result.digits.map((d, i) => (
-          <circle key={d.digit} cx={x(i)} cy={y(d.expected)} r={2.5} fill="var(--surface)" stroke="var(--ink)" strokeWidth={1.5} />
-        ))}
-      </svg>
-      <p className="mt-4 text-sm text-ink-2">{t.note(fmtNumber(result.n, 0))}</p>
+      </ul>
+      <p className="mt-4 text-sm text-ink-2">
+        {t.home.cases.matched(matched, rows.length)}. {t.home.cases.edge}
+      </p>
     </figure>
   );
 }
