@@ -6,7 +6,7 @@ import { TempleArt } from "@/components/illustrations";
 import { EnterOnce } from "@/components/motion";
 import { StatusIcon } from "@/components/ui";
 import { zoneTone } from "@/components/umkm";
-import { TEST_CASES } from "@/data/dataset";
+import { ACCOUNTING_CASES, LEGAL_CASES, MANAGEMENT_CASES, RED_FLAGS, TEST_CASES } from "@/data/dataset";
 import type { Dict } from "@/i18n/dictionaries";
 import { pageLocale, pageMetadata, type LangParams } from "@/i18n/page";
 import { analyzeUmkm, INDICATORS, type UmkmStatus } from "@/lib/umkm";
@@ -40,6 +40,8 @@ const REFERENCES: { cite: string; verify?: boolean }[] = [
 ];
 
 const DEMOS = ["umkm", "startup", "fraud", "statements"] as const;
+/** Revenue, costs, cash, receivables and debt. */
+const FIELD_COUNT = 5;
 const ZONES = ["sehat", "waspada", "berisiko"] as const;
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -52,6 +54,12 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 export default async function Home(props: LangParams) {
   const { lang, t } = await pageLocale(props);
   const h = t.home;
+  const a = h.about;
+  const facts = [
+    { value: String(FIELD_COUNT), label: a.facts.inputs },
+    { value: String(RED_FLAGS.length), label: a.facts.flags },
+    { value: String(ACCOUNTING_CASES.length + LEGAL_CASES.length + MANAGEMENT_CASES.length), label: a.facts.cases },
+  ];
 
   return (
     <>
@@ -94,32 +102,89 @@ export default async function Home(props: LangParams) {
         </div>
       </section>
 
-      {/* The four indicators and their zones */}
+      {/* About: what Fivisor is, why three disciplines, who made it and who it is for */}
       <section id={t.anchors.about} className="border-t border-line">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
-            <SectionTitle>{h.aboutTitle}</SectionTitle>
-            <p className="text-lg leading-relaxed text-ink-2 lg:pt-3">{h.aboutText}</p>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+            <div>
+              <SectionTitle>{a.title}</SectionTitle>
+              <p className="mt-6 text-xl leading-relaxed text-ink">{a.lead}</p>
+            </div>
+            <div className="space-y-5 text-lg leading-relaxed text-ink-2 lg:pt-3">
+              <p>{a.why}</p>
+              <p>{a.team}</p>
+            </div>
           </div>
-          <RulesTable t={t} />
-          <p className="mt-8 max-w-3xl text-ink-2">{h.statusRule}</p>
+
+          <dl className="mt-16 grid border-t border-line sm:grid-cols-3">
+            {facts.map((f, i) => (
+              <div key={f.label} className={`flex flex-col py-6 sm:px-8 sm:first:pl-0 ${i > 0 ? "border-t border-line sm:border-l sm:border-t-0" : ""}`}>
+                <dt className="text-ink-2">{f.label}</dt>
+                <dd className="tabular order-first mb-2 text-5xl font-medium leading-none tracking-[-0.02em] text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
+            <div>
+              <h3 className="text-lg font-medium">{a.audienceTitle}</h3>
+              <ul className="mt-4 grid gap-6 border-t border-line pt-6 md:grid-cols-3">
+                {a.audience.map((x) => (
+                  <li key={x.title}>
+                    <p className="font-medium">{x.title}</p>
+                    <p className="mt-1.5 text-ink-2">{x.text}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-medium">{a.rulesTitle}</h3>
+              <ul className="mt-4 border-t border-line">
+                {a.rules.map((x) => (
+                  <li key={x} className="border-b border-line py-3 text-ink-2">
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* The three decisions */}
+      {/* How it works: the three questions, in order */}
       <section id={t.anchors.how} className="border-t border-line">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
-          <SectionTitle>{h.howTitle}</SectionTitle>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+            <SectionTitle>{h.howTitle}</SectionTitle>
+            <p className="text-lg leading-relaxed text-ink-2 lg:pt-3">{h.howLead}</p>
+          </div>
+          <ol className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
             {h.steps.map((s, i) => (
               <li key={s.title} className="flex flex-col border-t border-ink/80 pt-5">
-                <span className="tabular text-sm text-muted">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-3 text-lg font-medium">{s.title}</h3>
-                <p className="mt-2 text-ink-2">{s.text}</p>
-                <p className="mt-4 text-sm text-muted">{s.methods}</p>
+                <p className="flex items-baseline gap-3 text-sm text-muted">
+                  <span className="tabular">{String(i + 1).padStart(2, "0")}</span>
+                  {s.title}
+                </p>
+                <h3 className="mt-4 text-balance font-serif text-[1.75rem] font-medium leading-[1.15]">{s.question}</h3>
+                <p className="mb-5 mt-3 text-ink-2">{s.text}</p>
+                <p className="mt-auto border-t border-line pt-4 text-sm text-ink-2">
+                  <span className="font-medium text-ink">{h.outputLabel}:</span> {s.output}
+                </p>
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* The four indicators and their zones */}
+      <section id={t.anchors.indicators} className="border-t border-line">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-28">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+            <SectionTitle>{h.indicatorsTitle}</SectionTitle>
+            <p className="text-lg leading-relaxed text-ink-2 lg:pt-3">{h.indicatorsText}</p>
+          </div>
+          <RulesTable t={t} />
+          <p className="mt-8 max-w-3xl text-ink-2">{h.statusRule}</p>
         </div>
       </section>
 
@@ -223,7 +288,8 @@ function RulesTable({ t }: { t: Dict }) {
           <div key={k} className="grid gap-3 border-b border-line py-5 md:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] md:gap-8">
             <div>
               <h3 className="text-lg font-medium">{ind.name}</h3>
-              <p className="tabular mt-0.5 text-sm text-muted">{ind.formula}</p>
+              <p className="mt-1 text-ink-2">{ind.means}</p>
+              <p className="tabular mt-1 text-sm text-muted">{ind.formula}</p>
             </div>
             <dl className="contents">
               {ZONES.map((z) => (

@@ -55,9 +55,9 @@ export function SiteHeader() {
   const links = [
     { href: `/${lang}#${t.anchors.about}`, label: t.nav.about },
     { href: `/${lang}#${t.anchors.how}`, label: t.nav.how },
+    { href: `/${lang}#${t.anchors.indicators}`, label: t.nav.indicators },
     { href: `/${lang}#${t.anchors.demo}`, label: t.nav.demo, active: inTools },
     { href: `/${lang}/data`, label: t.nav.data, active: pathname === `/${lang}/data` },
-    { href: `/${lang}#${t.anchors.references}`, label: t.nav.references },
   ];
 
   // Escape closes the mobile menu

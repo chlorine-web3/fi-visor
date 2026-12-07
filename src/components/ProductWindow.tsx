@@ -19,12 +19,13 @@ export function ProductWindow({ lang, t, className = "" }: { lang: Lang; t: Dict
   const u = t.umkm;
   const d = u.decisions;
   const v = verdicts(r, u);
+  const c = t.home.panel.counts;
   const label = t.home.panel.label(w.code);
 
   const decisions = [
-    { title: d.accounting.title, verdict: v.accounting, codes: r.decisions.accounting },
-    { title: d.legal.title, verdict: v.legal, codes: r.decisions.legal },
-    { title: d.management.title, verdict: v.management, codes: r.decisions.management },
+    { title: d.accounting.title, verdict: v.accounting, count: c.accounting(r.decisions.accounting.length) },
+    { title: d.legal.title, verdict: v.legal, count: r.decisions.legal.length ? c.legal(r.decisions.legal.length) : "" },
+    { title: d.management.title, verdict: v.management, count: c.management(r.decisions.management.length) },
   ];
 
   return (
@@ -70,7 +71,7 @@ export function ProductWindow({ lang, t, className = "" }: { lang: Lang; t: Dict
               <div className="min-w-0">
                 <p className="font-medium text-ink">{x.title}</p>
                 <p className="mt-1 text-sm text-ink-2">{x.verdict}</p>
-                {x.codes.length > 0 && <p className="tabular mt-2 text-xs text-muted">{x.codes.join(" · ")}</p>}
+                {x.count && <p className="mt-2 text-xs text-muted">{x.count}</p>}
               </div>
             </li>
           ))}
