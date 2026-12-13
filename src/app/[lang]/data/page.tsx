@@ -39,16 +39,18 @@ export default async function DataPage(props: LangParams) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-8 sm:py-14">
+    <div className="relative isolate">
+      <div className="absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[linear-gradient(180deg,#dcebff_0%,#eaf6ef_55%,var(--page)_100%)]" aria-hidden="true" />
+      <div className="mx-auto w-full max-w-7xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40">
       <PageHeader title={d.title} lead={d.lead} />
       {u.caseLang && <p className="-mt-4 mb-8 text-sm text-muted">{u.caseLang}</p>}
 
-      <nav aria-label={d.toc} className="mb-14 border-t border-line pt-4">
-        <p className="text-sm text-muted">{d.toc}</p>
-        <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+      <nav aria-label={d.toc} className="mb-14">
+        <p className="text-sm font-semibold text-ink-2">{d.toc}</p>
+        <ul className="mt-3 flex flex-wrap gap-2">
           {sections.map((s) => (
             <li key={s.key}>
-              <a href={`#${id(s.key)}`} className="inline-flex min-h-10 items-center text-[0.9375rem] text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+              <a href={`#${id(s.key)}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-[0.9375rem] font-medium text-ink-2 shadow-[0_4px_12px_-10px_rgba(13,27,51,0.4)] transition-colors hover:border-accent/30 hover:bg-mgmt-soft hover:text-ink">
                 {s.title}
               </a>
             </li>
@@ -61,7 +63,7 @@ export default async function DataPage(props: LangParams) {
           <StatusIcon tone={matched === tests.length ? "good" : "bad"} />
           {d.tests.matched(matched, tests.length)}
         </p>
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="overflow-x-auto rounded-3xl border border-line bg-surface shadow-card">
           <table className="tabular w-full min-w-[72rem] text-left text-sm">
             <thead className="bg-surface-2 text-xs text-ink-2">
               <tr>
@@ -117,10 +119,10 @@ export default async function DataPage(props: LangParams) {
       </Section>
 
       <Section id={id("flags")} title={d.flags.title}>
-        <ul className="border-t border-line">
+        <ul className="divide-y divide-line rounded-3xl border border-line bg-surface px-5 shadow-card sm:px-7">
           {RED_FLAGS.map((f) => (
-            <li key={f.code} className="grid gap-x-6 gap-y-1 border-b border-line py-4 md:grid-cols-[4rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-              <span className="tabular text-sm text-muted">{f.code}</span>
+            <li key={f.code} className="grid gap-x-6 gap-y-1 py-4 md:grid-cols-[4rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+              <span className="tabular h-fit w-fit rounded-md bg-critical-soft px-1.5 py-0.5 text-xs font-semibold text-critical-ink">{f.code}</span>
               <div>
                 <p className="font-medium">{u.flags[f.code as FlagCode].name}</p>
                 <p className="mt-0.5 text-sm text-ink-2">{u.flags[f.code as FlagCode].note}</p>
@@ -139,7 +141,7 @@ export default async function DataPage(props: LangParams) {
       </Section>
 
       <Section id={id("accounting")} title={d.accounting.title}>
-        <div className="rounded-xl border border-line bg-surface px-4 sm:px-5">
+        <div className="rounded-3xl border border-line bg-surface px-4 shadow-card sm:px-6" data-tone="acc">
           {ACCOUNTING_CASES.map((c) => (
             <AccountingCaseRow key={c.code} c={c} lang={lang} t={u} extra={{ standard: d.standard }} />
           ))}
@@ -155,7 +157,7 @@ export default async function DataPage(props: LangParams) {
             </li>
           ))}
         </ul>
-        <div className="rounded-xl border border-line bg-surface px-4 sm:px-5">
+        <div className="rounded-3xl border border-line bg-surface px-4 shadow-card sm:px-6" data-tone="law">
           {LEGAL_CASES.map((c) => (
             <LegalCaseRow key={c.code} c={c} lang={lang} t={u} />
           ))}
@@ -163,7 +165,7 @@ export default async function DataPage(props: LangParams) {
       </Section>
 
       <Section id={id("management")} title={d.management.title} lead={u.decisions.management.draft}>
-        <div className="rounded-xl border border-line bg-surface px-4 sm:px-5">
+        <div className="rounded-3xl border border-line bg-surface px-4 shadow-card sm:px-6" data-tone="mgmt">
           {MANAGEMENT_CASES.map((c) => (
             <ManagementCaseRow key={c.code} c={c} lang={lang} t={u} />
           ))}
@@ -171,14 +173,17 @@ export default async function DataPage(props: LangParams) {
       </Section>
 
       <Section id={id("checklist")} title={d.checklist.title} lead={d.checklist.lead}>
-        <div className="grid gap-8 md:grid-cols-3">
-          {(["Akuntansi", "Hukum", "Manajemen (draf)"] as const).map((m) => (
-            <div key={m}>
-              <h3 className="border-b border-ink/80 pb-2 font-medium">{d.modules[m]}</h3>
-              <ol className="mt-2 space-y-2" lang={caseLang}>
+        <div className="grid gap-4 md:grid-cols-3">
+          {(["Akuntansi", "Hukum", "Manajemen (draf)"] as const).map((m, n) => (
+            <div key={m} className="rounded-3xl border border-line bg-surface p-6 shadow-card" data-tone={(["acc", "law", "mgmt"] as const)[n]}>
+              <h3 className="flex items-center gap-2.5 font-semibold">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--tone)]" aria-hidden="true" />
+                {d.modules[m]}
+              </h3>
+              <ol className="mt-4 space-y-2" lang={caseLang}>
                 {CHECKLIST.filter((c) => c.module === m).map((c, i) => (
                   <li key={c.question} className="grid grid-cols-[1.5rem_minmax(0,1fr)] text-sm text-ink-2">
-                    <span className="tabular text-muted">{i + 1}</span>
+                    <span className="tabular font-semibold text-[var(--tone-ink)]">{i + 1}</span>
                     {c.question}
                   </li>
                 ))}
@@ -189,7 +194,7 @@ export default async function DataPage(props: LangParams) {
       </Section>
 
       <Section id={id("ai")} title={d.aiTests.title}>
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="overflow-x-auto rounded-3xl border border-line bg-surface shadow-card">
           <table className="w-full min-w-[48rem] text-left text-sm">
             <thead className="bg-surface-2 text-xs text-ink-2">
               <tr>
@@ -219,9 +224,9 @@ export default async function DataPage(props: LangParams) {
       </Section>
 
       <Section id={id("limits")} title={d.limits.title}>
-        <ul className="max-w-3xl border-t border-line">
+        <ul className="max-w-3xl divide-y divide-line rounded-3xl border border-line bg-surface px-6 shadow-card">
           {d.limits.items.map((x) => (
-            <li key={x} className="flex gap-3 border-b border-line py-3 text-ink-2">
+            <li key={x} className="flex gap-3 py-3.5 text-ink-2">
               <span className="mt-1.5">
                 <StatusIcon tone="warn" size={8} />
               </span>
@@ -232,19 +237,20 @@ export default async function DataPage(props: LangParams) {
       </Section>
 
       <Section id={id("startup")} title={d.startup.title}>
-        <p className="flex max-w-3xl items-center gap-3 rounded-xl border border-dashed border-line px-5 py-4 text-ink-2">
+        <p className="flex max-w-3xl items-center gap-3 rounded-3xl border border-dashed border-rule bg-surface/60 px-6 py-5 text-ink-2">
           <StatusIcon tone="neutral" />
           {d.startup.text}
         </p>
       </Section>
+      </div>
     </div>
   );
 }
 
 function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-t border-line py-12 first-of-type:border-t-0">
-      <h2 id={`${id}-title`} className="text-balance font-serif text-[2rem] font-medium leading-[1.1] sm:text-[2.5rem]">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 py-12">
+      <h2 id={`${id}-title`} className="text-balance text-[1.9rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[2.5rem]">
         {title}
       </h2>
       {lead && <p className="mt-3 max-w-3xl text-ink-2">{lead}</p>}

@@ -1,27 +1,27 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Cormorant_Garamond, IBM_Plex_Sans } from "next/font/google";
+import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
-import { ColumnLogo } from "@/components/ColumnLogo";
 import { LangProvider } from "@/components/LangProvider";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { hasLocale, LOCALES } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 import "../globals.css";
 
-// The engraved serif, for large headlines only
-const heading = Cormorant_Garamond({
+// The interface and headline face: a geometric sans drawn in Jakarta
+const body = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500"],
-  variable: "--font-heading",
+  variable: "--font-body",
   display: "swap",
 });
 
-// The interface face: text, labels, buttons and figures
-const body = IBM_Plex_Sans({
+// The italic serif, for the coloured words in headlines and the big numbers
+const accent = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-body",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-accent",
   display: "swap",
 });
 
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f6f2e9",
+  themeColor: "#f7f9fc",
 };
 
 export default async function RootLayout({ children, params }: Props) {
@@ -59,12 +59,12 @@ export default async function RootLayout({ children, params }: Props) {
   if (!hasLocale(lang)) notFound();
   const t = getDict(lang);
   return (
-    <html lang={lang} className={`${heading.variable} ${body.variable} h-full antialiased`}>
+    <html lang={lang} className={`${body.variable} ${accent.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <LangProvider lang={lang}>
           <a
             href={`#main-${lang}`}
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2 focus:shadow-float"
           >
             {t.nav.skip}
           </a>
@@ -72,20 +72,7 @@ export default async function RootLayout({ children, params }: Props) {
           <main id={`main-${lang}`} className="flex-1">
             {children}
           </main>
-          <footer className="border-t border-line">
-            <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 text-sm text-ink-2 sm:flex-row sm:items-start sm:justify-between sm:px-8">
-              <div className="flex items-center gap-2 text-accent">
-                <ColumnLogo className="h-6 w-6" />
-                <span className="font-serif text-xl font-medium tracking-[0.04em] text-ink">FIVISOR</span>
-              </div>
-              <div className="max-w-2xl space-y-2">
-                <p>
-                  <strong className="text-ink">{t.footer.privacyLabel}</strong> {t.footer.privacy}
-                </p>
-                <p>{t.footer.disclaimer}</p>
-              </div>
-            </div>
-          </footer>
+          <SiteFooter lang={lang} t={t} />
         </LangProvider>
       </body>
     </html>

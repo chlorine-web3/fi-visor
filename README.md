@@ -36,9 +36,10 @@ src/
   app/[lang]/     Next.js App Router pages, one copy per language: home and the tools in (tools)/
   proxy.ts        Redirects paths without a language prefix (/fraud → /id/fraud)
   i18n/           Supported languages, language detection and the interface text (dictionaries.ts)
-  components/     UI primitives, header, SVG charts and illustrations (illustrations.tsx)
+  components/     UI primitives, header, footer, SVG charts; brand.tsx holds the icons, the coloured headline chips and the logo
+  assets/         Stand-in photographs (Wikimedia Commons, credited in the footer)
   app/[lang]/opengraph-image.tsx  Share image for each language, rendered at build time
-assets/fonts/     Cormorant Garamond and IBM Plex Sans for the share image (SIL Open Font License, see the OFL files)
+assets/fonts/     Plus Jakarta Sans and Instrument Serif for the share image (SIL Open Font License, see the OFL files)
   data/dataset.ts The group's dataset, generated from data/Fivisor Dataset.xlsx (regenerate, do not edit by hand)
   lib/            Analysis engines (pure TypeScript, unit-tested)
     umkm.ts         SME indicators, status rule, red flags and decisions; mirrors the formulas of the Uji_W sheet

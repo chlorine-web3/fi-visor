@@ -2,15 +2,19 @@ import type { ReactNode } from "react";
 
 export type Tone = "good" | "warn" | "serious" | "bad" | "neutral";
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-line bg-surface p-5 sm:p-6 ${className}`}>{children}</section>;
+export function Card({ children, className = "", tone }: { children: ReactNode; className?: string; tone?: string }) {
+  return (
+    <section data-tone={tone} className={`rounded-3xl border border-line bg-surface p-5 shadow-card sm:p-7 ${className}`}>
+      {children}
+    </section>
+  );
 }
 
 export function PageHeader({ title, lead }: { title: string; lead: ReactNode }) {
   return (
-    <div className="mb-8 max-w-3xl space-y-3">
-      <h1 className="text-balance font-serif text-[2.5rem] font-medium leading-[1.05] tracking-[-0.01em] sm:text-[3.25rem]">{title}</h1>
-      <p className="text-lg leading-relaxed text-ink-2">{lead}</p>
+    <div className="mb-10 max-w-3xl">
+      <h1 className="text-balance text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[3.4rem]">{title}</h1>
+      <p className="mt-4 text-lg leading-relaxed text-ink-2">{lead}</p>
     </div>
   );
 }
@@ -56,7 +60,7 @@ export function ScoreMeter({ value, tone, label }: { value: number; tone: Tone; 
       aria-valuemax={100}
       aria-valuenow={Math.round(v)}
       aria-label={label}
-      className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2"
+      className="h-2 w-full overflow-hidden rounded-full bg-surface-2"
     >
       <div className="h-full rounded-full" style={{ width: `${v}%`, background: TONE_COLOR[tone] }} />
     </div>
@@ -77,11 +81,8 @@ export function Button({
   disabled?: boolean;
 }) {
   const base =
-    "btn-step inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-1.5 text-[0.9375rem] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
-  const styles =
-    variant === "primary"
-      ? "bg-accent text-accent-ink hover:bg-accent-strong"
-      : "border border-line bg-surface text-ink hover:bg-surface-2";
+    "btn !min-h-11 !px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  const styles = variant === "primary" ? "btn-primary" : "btn-secondary";
   return (
     <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${styles}`}>
       {children}
@@ -92,7 +93,7 @@ export function Button({
 export function ErrorList({ errors, title }: { errors: string[]; title: string }) {
   if (!errors.length) return null;
   return (
-    <div role="alert" className="rounded-lg border border-line bg-surface-2 p-4 text-sm">
+    <div role="alert" className="rounded-2xl bg-critical-soft p-4 text-sm">
       <p className="mb-1 flex items-center gap-2 font-medium">
         <StatusIcon tone="bad" /> {title}
       </p>
@@ -124,10 +125,10 @@ export function NumberField({
 }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm text-ink-2">
+      <label htmlFor={id} className="block text-sm font-medium text-ink-2">
         {label}
       </label>
-      <div className="flex items-center rounded-lg border border-line bg-surface transition-colors focus-within:border-accent focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-accent/20">
+      <div className="flex items-center rounded-xl border border-line bg-surface transition-colors hover:border-rule focus-within:border-accent focus-within:outline-3 focus-within:outline-offset-0 focus-within:outline-accent/15">
         {prefix && <span className="pl-3 text-sm text-muted">{prefix}</span>}
         <input
           id={id}
@@ -137,7 +138,7 @@ export function NumberField({
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => onChange(fmtInput(value))}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className="tabular min-h-10 w-full min-w-0 bg-transparent px-3 py-2 outline-none"
+          className="tabular min-h-11 w-full min-w-0 bg-transparent px-3 py-2 font-medium outline-none"
         />
         {suffix && <span className="whitespace-nowrap pr-3 text-sm text-muted">{suffix}</span>}
       </div>

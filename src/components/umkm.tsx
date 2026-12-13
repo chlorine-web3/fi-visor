@@ -39,8 +39,8 @@ export function verdicts(r: UmkmResult, u: Dict["umkm"]) {
 
 export function ZoneMark({ zone, t }: { zone: Zone; t: Dict["umkm"] }) {
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-ink-2">
-      <StatusIcon tone={zoneTone(zone)} size={10} />
+    <span className="pill px-2.5 py-1 text-xs" data-tone={zoneTone(zone)}>
+      <StatusIcon tone={zoneTone(zone)} size={8} />
       {t.zones[zone]}
     </span>
   );
@@ -53,7 +53,7 @@ function CaseRow({ code, topic, lang, aside, children }: { code: string; topic: 
   return (
     <details className="group border-t border-line first:border-t-0">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2.5 text-[0.9375rem] hover:text-accent [&::-webkit-details-marker]:hidden">
-        <span className="tabular w-10 shrink-0 text-sm text-muted">{code}</span>
+        <span className="tabular w-11 shrink-0 text-sm font-semibold text-[var(--tone-ink,var(--muted))]">{code}</span>
         <span lang={lang === "id" ? undefined : "id"} className="min-w-0 flex-1">
           {topic}
         </span>

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { Icon, TOOL_ICONS, TOOL_SLUGS, TOOL_TONES } from "@/components/brand";
 import { useDict, useLang } from "@/components/LangProvider";
-import { TOOL_SLUGS } from "@/components/SiteHeader";
 
 export function ToolTabs() {
   const lang = useLang();
@@ -21,8 +21,8 @@ export function ToolTabs() {
   }, [pathname]);
 
   return (
-    <nav ref={navRef} aria-label={t.tools.navLabel} className="relative -mx-4 mb-8 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:mb-10 sm:px-0">
-      <ul className="-mb-px flex gap-x-6">
+    <nav ref={navRef} aria-label={t.tools.navLabel} className="-mx-5 mb-10 overflow-x-auto px-5 py-1 sm:mx-0 sm:px-0">
+      <ul className="flex w-max gap-1 rounded-full border border-white/80 bg-white/70 p-1.5 shadow-[0_8px_24px_-16px_rgba(13,40,90,0.4)] backdrop-blur">
         {TOOL_SLUGS.map((s) => {
           const href = `/${lang}/${s}`;
           const active = pathname === href;
@@ -31,10 +31,14 @@ export function ToolTabs() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap border-b px-0.5 text-[0.9375rem] transition-colors ${
-                  active ? "border-ink font-medium text-ink" : "border-transparent text-ink-2 hover:text-ink"
+                data-tone={TOOL_TONES[s]}
+                className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full py-1 pl-1.5 pr-4 text-[0.9375rem] font-semibold transition-colors ${
+                  active ? "bg-ink text-white" : "text-ink-2 hover:bg-white hover:text-ink"
                 }`}
               >
+                <span className="tile h-8 w-8 rounded-full">
+                  <Icon name={TOOL_ICONS[s]} className="h-4 w-4" />
+                </span>
                 {t.tools[s]}
               </Link>
             </li>
