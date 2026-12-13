@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, ChipText, DISCIPLINES, Eyebrow, Icon, TOOL_ICONS, TOOL_TONES, type IconName, type ToneName } from "@/components/brand";
-import { EnterOnce } from "@/components/motion";
+import { EnterOnce, RevealOnScroll } from "@/components/motion";
 import { HERO_CASE, ProductWindow } from "@/components/ProductWindow";
 import { StatusIcon } from "@/components/ui";
 import { fmtShare, verificationTone, zoneTone } from "@/components/umkm";
@@ -77,6 +77,7 @@ export default async function Home(props: LangParams) {
       {/* Hero: the promise over a bright sky, the product rising from the fields */}
       <section id={`hero-${lang}`} data-enter="" aria-labelledby={`hero-title-${lang}`} className="relative isolate overflow-hidden">
         <EnterOnce target={`hero-${lang}`} />
+        <RevealOnScroll />
         <div className="absolute inset-x-0 top-0 -z-10 h-[46rem] sm:h-[52rem] lg:h-[56rem]">
           <Image
             src={sky}
@@ -101,17 +102,17 @@ export default async function Home(props: LangParams) {
             </span>
             {h.badge}
           </p>
+          {/* The headline leads: its words rise one after another; the lead, actions and window follow while it lands */}
           <h1
             id={`hero-title-${lang}`}
-            className="e-up mx-auto mt-6 max-w-5xl text-balance text-[2.5rem] font-semibold leading-[1.12] tracking-[-0.045em] sm:text-[3.4rem] lg:text-[clamp(3.25rem,min(4.6vw,8svh),4.25rem)]"
-            style={delay(70)}
+            className="mx-auto mt-6 max-w-5xl text-balance text-[2.5rem] font-semibold leading-[1.12] tracking-[-0.045em] sm:text-[3.4rem] lg:text-[clamp(3.25rem,min(4.6vw,8svh),4.25rem)]"
           >
-            <ChipText text={h.headline} tones={["acc", "law", "mgmt"]} icons={["calc", "scale", "flag"]} />
+            <ChipText text={h.headline} tones={["acc", "law", "mgmt"]} icons={["calc", "scale", "flag"]} rise={{ start: 80 }} />
           </h1>
-          <p className="e-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2 sm:text-xl short:mt-4" style={delay(140)}>
+          <p className="e-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2 sm:text-xl short:mt-4" style={delay(260)}>
             {h.lead}
           </p>
-          <div className="e-up mt-9 flex flex-col justify-center gap-3 min-[460px]:flex-row short:mt-6" style={delay(210)}>
+          <div className="e-up mt-9 flex flex-col justify-center gap-3 min-[460px]:flex-row short:mt-6" style={delay(330)}>
             <Link href={`/${lang}/umkm`} className="btn btn-primary group">
               {h.ctaDemo}
               <Arrow />
@@ -120,7 +121,7 @@ export default async function Home(props: LangParams) {
               {h.ctaHow}
             </Link>
           </div>
-          <ul className="e-up mt-6 flex flex-wrap justify-center gap-2 text-sm font-medium text-ink" style={delay(260)}>
+          <ul className="e-up mt-6 flex flex-wrap justify-center gap-2 text-sm font-medium text-ink" style={delay(380)}>
             {h.assurances.map((x) => (
               <li key={x} className="flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 py-1.5 pl-2.5 pr-3.5 backdrop-blur">
                 <Icon name="check" className="h-4 w-4 text-accent" />
@@ -130,7 +131,7 @@ export default async function Home(props: LangParams) {
           </ul>
         </div>
 
-        <div className="e-rise mx-auto mt-14 max-w-6xl px-3 pb-20 sm:px-8 sm:pb-28 short:mt-10" style={delay(320)}>
+        <div className="e-rise mx-auto mt-14 max-w-6xl px-3 pb-20 sm:px-8 sm:pb-28 short:mt-10" style={delay(440)}>
           <ProductWindow t={t} />
         </div>
       </section>
@@ -138,13 +139,15 @@ export default async function Home(props: LangParams) {
       {/* About: what Fivisor is, why three disciplines, who made it and who it is for */}
       <section id={t.anchors.about} aria-labelledby={`about-title-${lang}`} className="ground-sky">
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-          <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+          <div data-reveal="" className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
             <div>
               <h2 id={`about-title-${lang}`} className={H2}>
-                <ChipText text={a.title} tones={["mgmt"]} icons={["leaf"]} />
+                <ChipText text={a.title} tones={["mgmt"]} icons={["leaf"]} rise={{}} />
               </h2>
             </div>
-            <p className="text-xl leading-relaxed text-ink">{a.lead}</p>
+            <p className="r-up text-xl leading-relaxed text-ink" style={delay(200)}>
+              {a.lead}
+            </p>
           </div>
 
           <dl className="mt-14 grid gap-4 sm:grid-cols-3">
@@ -272,11 +275,13 @@ export default async function Home(props: LangParams) {
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,27,51,0)_40%,rgba(13,27,51,0.22))]" />
         </div>
         <div className="mx-auto grid max-w-7xl gap-4 px-5 pb-24 pt-56 sm:px-8 sm:pb-32 sm:pt-72 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-          <div className="card flex flex-col bg-white/95 p-7 backdrop-blur sm:p-9">
+          <div data-reveal="" className="card flex flex-col bg-white/95 p-7 backdrop-blur sm:p-9">
             <h2 id={`cases-${lang}`} className="text-balance text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-5xl">
-              <ChipText text={h.statement} tones={["mgmt"]} icons={["grid"]} />
+              <ChipText text={h.statement} tones={["mgmt"]} icons={["grid"]} rise={{}} />
             </h2>
-            <p className="mt-6 text-lg leading-relaxed text-ink-2">{h.statementText}</p>
+            <p className="r-up mt-6 text-lg leading-relaxed text-ink-2" style={delay(200)}>
+              {h.statementText}
+            </p>
             <div className="mt-auto pt-8">
               <Link href={`/${lang}/data`} className="btn btn-secondary group">
                 {h.cases.open}
@@ -362,11 +367,11 @@ export default async function Home(props: LangParams) {
       <section id={t.anchors.references} aria-labelledby={`ref-title-${lang}`} className="ground-sky">
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
-            <div>
+            <div data-reveal="">
               <h2 id={`ref-title-${lang}`} className={H2}>
-                {h.refTitle}
+                <ChipText text={h.refTitle} tones={["acc"]} rise={{}} />
               </h2>
-              <p className="mt-6 inline-flex items-center gap-2 text-sm text-ink-2">
+              <p className="r-up mt-6 inline-flex items-center gap-2 text-sm text-ink-2" style={delay(200)}>
                 <StatusIcon tone="warn" size={10} />
                 {h.verify}
               </p>
@@ -396,11 +401,13 @@ export default async function Home(props: LangParams) {
       {/* Close: one more way in */}
       <section aria-labelledby={`close-title-${lang}`}>
         <div className="mx-auto max-w-7xl px-5 pb-16 pt-24 sm:px-8 sm:pb-24 sm:pt-28">
-          <div className="ground-dawn rounded-[2rem] border border-white px-6 py-16 text-center shadow-card sm:px-12 sm:py-20">
+          <div data-reveal="" className="ground-dawn rounded-[2rem] border border-white px-6 py-16 text-center shadow-card sm:px-12 sm:py-20">
             <h2 id={`close-title-${lang}`} className={`mx-auto max-w-3xl ${H2}`}>
-              <ChipText text={h.close.title} tones={["mgmt"]} icons={["store"]} />
+              <ChipText text={h.close.title} tones={["mgmt"]} icons={["store"]} rise={{}} />
             </h2>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">{h.close.text}</p>
+            <p className="r-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2" style={delay(200)}>
+              {h.close.text}
+            </p>
             <div className="mt-9 flex flex-col justify-center gap-3 min-[460px]:flex-row">
               <Link href={`/${lang}/umkm`} className="btn btn-primary group">
                 {h.close.primary}
@@ -427,12 +434,16 @@ export default async function Home(props: LangParams) {
 
 function SectionHead({ eyebrow, tone, id, title, chipTone, chipIcon, lead }: { eyebrow: string; tone: ToneName; id: string; title: string; chipTone: ToneName; chipIcon: IconName; lead: string }) {
   return (
-    <div className="mx-auto max-w-3xl text-center">
-      <Eyebrow tone={tone}>{eyebrow}</Eyebrow>
+    <div data-reveal="" className="mx-auto max-w-3xl text-center">
+      <Eyebrow tone={tone} className="r-fade">
+        {eyebrow}
+      </Eyebrow>
       <h2 id={id} className={`mt-5 ${H2}`}>
-        <ChipText text={title} tones={[chipTone]} icons={[chipIcon]} />
+        <ChipText text={title} tones={[chipTone]} icons={[chipIcon]} rise={{}} />
       </h2>
-      <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">{lead}</p>
+      <p className="r-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2" style={delay(200)}>
+        {lead}
+      </p>
     </div>
   );
 }

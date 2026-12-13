@@ -401,6 +401,63 @@ body {
   }
 }
 
+/* ---------- Words that rise: the hero's headline on load, section headings as they come into view ---------- */
+/* Each word sits in a mask that clips only below its line, where the word comes from (ChipText rise). */
+.w-mask {
+  display: inline-block;
+  clip-path: inset(-0.4em -0.3em -0.22em -0.3em);
+}
+.w-rise {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter]:not([data-entered]) .w-rise {
+    animation: w-rise 760ms var(--ease) var(--d, 0ms) both;
+  }
+  /* A heading group the reader has not reached yet (motion.tsx, RevealOnScroll): words below their mask, the rest faded */
+  [data-armed]:not([data-revealed]) .w-rise {
+    transform: translateY(calc(100% + 0.32em));
+  }
+  [data-armed]:not([data-revealed]) .r-up {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  [data-armed]:not([data-revealed]) .r-fade {
+    opacity: 0;
+  }
+  [data-armed][data-revealed] .w-rise {
+    transition: transform 760ms var(--ease) var(--d, 0ms);
+  }
+  [data-armed][data-revealed] .r-up {
+    transition:
+      opacity 640ms var(--ease) var(--d, 0ms),
+      transform 640ms var(--ease) var(--d, 0ms);
+  }
+  [data-armed][data-revealed] .r-fade {
+    transition: opacity 640ms var(--ease) var(--d, 0ms);
+  }
+}
+@keyframes w-rise {
+  from {
+    transform: translateY(calc(100% + 0.32em));
+  }
+}
+/* Reduced motion: no travel and no wave, the heading group fades in together */
+@media (prefers-reduced-motion: reduce) {
+  [data-armed]:not([data-revealed]) :is(.w-rise, .r-up, .r-fade) {
+    opacity: 0;
+  }
+  [data-armed][data-revealed] :is(.w-rise, .r-up, .r-fade) {
+    transition: opacity 320ms var(--ease);
+  }
+}
+@media print {
+  :is(.w-rise, .r-up, .r-fade) {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;

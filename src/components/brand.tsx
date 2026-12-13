@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 /** The colour sets of globals.css: the three disciplines, the sun accent and the four zone tones. */
 export type ToneName = "acc" | "law" | "mgmt" | "sun" | "good" | "warn" | "bad" | "neutral";
@@ -160,7 +160,19 @@ export function Chip({ tone, icon, children }: { tone: ToneName; icon?: IconName
  * Copy with coloured words: "Satu laporan, [tiga] pertanyaan" sets "tiga" as a chip.
  * The n-th bracketed word takes the n-th tone and icon.
  */
-export function ChipText({ text, tones, icons = [] }: { text: string; tones: readonly ToneName[]; icons?: readonly (IconName | undefined)[] }) {
+export function ChipText({
+  text,
+  tones,
+  icons = [],
+  rise,
+}: {
+  text: string;
+  tones: readonly ToneName[];
+  icons?: readonly (IconName | undefined)[];
+  /** Set the words up to rise into place one after another (globals.css, "Words that rise"); start is the first word's delay in ms. */
+  rise?: { start?: number };
+}) {
+  if (rise) return <RiseText text={text} tones={tones} icons={icons} start={rise.start ?? 0} />;
   let n = 0;
   const parts = text.split(/(\[[^\]]+\])/).filter(Boolean);
   return (
@@ -187,6 +199,58 @@ export function ChipText({ text, tones, icons = [] }: { text: string; tones: rea
           );
         }
         return <span key={i}>{part.slice(glued)}</span>;
+      })}
+    </>
+  );
+}
+
+type RiseToken = { word: string } | { chip: string; mark: string; k: number };
+
+/**
+ * ChipText with every word, and every chip with its comma, in its own mask, so each can rise from below its line.
+ * The delays bunch up towards the end (an ease-out over the words): the first words lead, the rest land as one wave.
+ */
+function RiseText({ text, tones, icons, start }: { text: string; tones: readonly ToneName[]; icons: readonly (IconName | undefined)[]; start: number }) {
+  const tokens: (RiseToken | " ")[] = [];
+  let n = 0;
+  const parts = text.split(/(\[[^\]]+\])/).filter(Boolean);
+  parts.forEach((part, i) => {
+    if (part.startsWith("[") && part.endsWith("]")) {
+      const next = parts[i + 1];
+      tokens.push({ chip: part.slice(1, -1), mark: next && /^[,.;:!?]/.test(next) ? next[0] : "", k: n++ });
+      return;
+    }
+    const glued = i > 0 && parts[i - 1].startsWith("[") && /^[,.;:!?]/.test(part) ? 1 : 0;
+    for (const w of part.slice(glued).split(/(\s+)/)) {
+      if (w) tokens.push(/^\s+$/.test(w) ? " " : { word: w });
+    }
+  });
+
+  const count = tokens.filter((x) => x !== " ").length;
+  const spread = Math.min(360, 60 * (count - 1));
+  let at = 0;
+  return (
+    <>
+      {tokens.map((x, i) => {
+        if (x === " ") return " ";
+        const p = count > 1 ? at++ / (count - 1) : 0;
+        const delay = Math.round(start + spread * (1 - (1 - p) * (1 - p)));
+        return (
+          <span key={i} className="w-mask">
+            <span className="w-rise" style={{ "--d": `${delay}ms` } as CSSProperties}>
+              {"word" in x ? (
+                x.word
+              ) : (
+                <>
+                  <Chip tone={tones[x.k % tones.length]} icon={icons[x.k]}>
+                    {x.chip}
+                  </Chip>
+                  {x.mark && <span className="-ml-[0.06em]">{x.mark}</span>}
+                </>
+              )}
+            </span>
+          </span>
+        );
       })}
     </>
   );
