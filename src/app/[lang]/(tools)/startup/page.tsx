@@ -9,10 +9,10 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 }
 
 export default async function StartupPage(props: LangParams) {
-  const { t } = await pageLocale(props);
+  const { lang, t } = await pageLocale(props);
   return (
     <>
-      <PageHeader title={t.startup.title} lead={t.startup.lead} />
+      <PageHeader id={`head-startup-${lang}`} title={t.startup.title} lead={t.startup.lead} />
       <StartupAnalyzer />
     </>
   );

@@ -13,6 +13,12 @@ export const HERO_CASE = "W08";
 
 const ZONE_ORDER = ["sehat", "waspada", "berisiko"] as const;
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+/**
+ * The hero's window rises from 440ms; its results draw as it lands: the four zone bars in reading order,
+ * the gaps shrinking, then the status they add up to (globals.css, the one entrance).
+ */
+const BAR_AT = [760, 840, 905, 955];
+const STATUS_AT = 1000;
 
 /**
  * The SME check's real result on one of the group's test cases, shown in the hero as the product itself:
@@ -117,7 +123,7 @@ export function ProductWindow({ t, className = "" }: { t: Dict; className?: stri
                 <dd className="mt-2">
                   <span className="tabular block text-2xl font-semibold tracking-[-0.03em] sm:text-[1.75rem]">{fmtShare(i.value)}</span>
                   <span className="pill mt-1 px-2 py-0.5 text-[0.6875rem] sm:hidden">{u.zones[i.zone]}</span>
-                  <ZoneStrip zone={i.zone} d={400 + n * 90} />
+                  <ZoneStrip zone={i.zone} d={BAR_AT[n]} />
                 </dd>
               </div>
             ))}
@@ -127,7 +133,9 @@ export function ProductWindow({ t, className = "" }: { t: Dict; className?: stri
             {/* Status and red flags */}
             <div className="rounded-2xl p-4" data-tone={zoneTone(r.status)} style={{ background: "linear-gradient(160deg, var(--tone-soft), #fff 85%)" }}>
               <p className="text-xs font-medium text-ink-2">{u.statusTitle}</p>
-              <p className="mt-1 font-serif text-5xl italic leading-none text-[var(--tone-ink)]">{u.zones[r.status]}</p>
+              <p className="e-up mt-1 font-serif text-5xl italic leading-none text-[var(--tone-ink)]" style={delay(STATUS_AT)}>
+                {u.zones[r.status]}
+              </p>
               <p className="mt-2 flex items-center gap-2 text-xs text-ink-2">
                 <StatusIcon tone={zoneTone(r.status)} />
                 {u.statusNote(r.berisiko, r.waspada)}

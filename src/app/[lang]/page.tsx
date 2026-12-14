@@ -53,6 +53,8 @@ const INDICATOR_ICONS: IconName[] = ["pulse", "doc", "calc", "bank"];
 const BENFORD = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => Math.log10(1 + 1 / d));
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+/** The i-th of n parts' delay in a wave of `spread` ms: the gaps shrink as it goes (globals.css, Arrivals). */
+const wave = (i: number, n: number, spread: number) => Math.round(spread * (1 - (1 - i / Math.max(1, n - 1)) ** 2));
 const H2 = "text-balance text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-5xl lg:text-[3.4rem]";
 
 export async function generateMetadata(props: LangParams): Promise<Metadata> {
@@ -77,7 +79,7 @@ export default async function Home(props: LangParams) {
       {/* Hero: the promise over a bright sky, the product rising from the fields */}
       <section id={`hero-${lang}`} data-enter="" aria-labelledby={`hero-title-${lang}`} className="relative isolate overflow-hidden">
         <EnterOnce target={`hero-${lang}`} />
-        <RevealOnScroll />
+        <RevealOnScroll root={`main-${lang}`} />
         <div className="absolute inset-x-0 top-0 -z-10 h-[46rem] sm:h-[52rem] lg:h-[56rem]">
           <Image
             src={sky}
@@ -139,7 +141,7 @@ export default async function Home(props: LangParams) {
       {/* About: what Fivisor is, why three disciplines, who made it and who it is for */}
       <section id={t.anchors.about} aria-labelledby={`about-title-${lang}`} className="ground-sky">
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-          <div data-reveal="" className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+          <div data-reveal="head" className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
             <div>
               <h2 id={`about-title-${lang}`} className={H2}>
                 <ChipText text={a.title} tones={["mgmt"]} icons={["leaf"]} rise={{}} />
@@ -152,7 +154,7 @@ export default async function Home(props: LangParams) {
 
           <dl className="mt-14 grid gap-4 sm:grid-cols-3">
             {facts.map((f) => (
-              <div key={f.label} data-tone={f.tone} className="flex flex-col rounded-3xl bg-[var(--tone-soft)] p-5 sm:p-6">
+              <div key={f.label} data-tone={f.tone} data-reveal="" className="r-card flex flex-col rounded-3xl bg-[var(--tone-soft)] p-5 sm:p-6">
                 <dt className="font-medium text-[var(--tone-ink)]">{f.label}</dt>
                 <dd className="order-first mb-5 flex items-start justify-between gap-4 sm:mb-8">
                   <span className="tabular font-serif text-[2.4rem] italic leading-[0.8] text-[var(--tone-ink)] sm:text-[3.25rem]">{f.value}</span>
@@ -165,11 +167,11 @@ export default async function Home(props: LangParams) {
           </dl>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <div className="card grid gap-6 p-7 text-lg leading-relaxed text-ink-2 md:grid-cols-2 md:gap-10 sm:p-9">
+            <div data-reveal="" className="card r-card grid gap-6 p-7 text-lg leading-relaxed text-ink-2 md:grid-cols-2 md:gap-10 sm:p-9">
               <p>{a.why}</p>
               <p>{a.team}</p>
             </div>
-            <div className="card p-7 sm:p-9">
+            <div data-reveal="" className="card r-card p-7 sm:p-9">
               <h3 className="text-[1.375rem] font-semibold tracking-[-0.02em]">{a.rulesTitle}</h3>
               <ul className="mt-4 space-y-3.5">
                 {a.rules.map((x) => (
@@ -184,10 +186,12 @@ export default async function Home(props: LangParams) {
             </div>
           </div>
 
-          <h3 className="mt-16 text-[1.375rem] font-semibold tracking-[-0.02em]">{a.audienceTitle}</h3>
+          <h3 data-reveal="" className="r-up mt-16 text-[1.375rem] font-semibold tracking-[-0.02em]">
+            {a.audienceTitle}
+          </h3>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
             {a.audience.map((x, i) => (
-              <li key={x.title} className="card p-6" data-tone={DISCIPLINES[i].tone}>
+              <li key={x.title} data-reveal="" className="card r-card p-6" data-tone={DISCIPLINES[i].tone}>
                 <span className="tile h-11 w-11">
                   <Icon name={audienceIcons[i]} />
                 </span>
@@ -205,7 +209,7 @@ export default async function Home(props: LangParams) {
           <SectionHead eyebrow={h.eyebrows.how} tone="law" id={`how-title-${lang}`} title={h.howTitle} chipTone="law" chipIcon="grid" lead={h.howLead} />
           <ol className="mt-14 grid gap-5 lg:grid-cols-3">
             {h.steps.map((s, i) => (
-              <li key={s.title} className="card flex min-w-0 flex-col p-6 sm:p-7" data-tone={DISCIPLINES[i].tone}>
+              <li key={s.title} data-reveal="" className="card r-card flex min-w-0 flex-col p-6 sm:p-7" data-tone={DISCIPLINES[i].tone}>
                 <div className="flex items-start justify-between">
                   <span className="tile h-12 w-12 rounded-2xl">
                     <Icon name={DISCIPLINES[i].icon} className="h-6 w-6" />
@@ -235,7 +239,7 @@ export default async function Home(props: LangParams) {
             {INDICATORS.map((k, n) => {
               const ind = t.umkm.indicators[k];
               return (
-                <li key={k} className="card flex min-w-0 flex-col p-6" data-tone={INDICATOR_TONES[n]}>
+                <li key={k} data-reveal="" className="card r-card flex min-w-0 flex-col p-6" data-tone={INDICATOR_TONES[n]}>
                   <span className="tile h-10 w-10">
                     <Icon name={INDICATOR_ICONS[n]} />
                   </span>
@@ -259,7 +263,7 @@ export default async function Home(props: LangParams) {
               );
             })}
           </ul>
-          <div className="card mt-4 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:p-7" data-tone="sun">
+          <div data-reveal="" className="card r-card mt-4 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:p-7" data-tone="sun">
             <span className="tile h-11 w-11">
               <Icon name="alert" />
             </span>
@@ -275,14 +279,14 @@ export default async function Home(props: LangParams) {
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,27,51,0)_40%,rgba(13,27,51,0.22))]" />
         </div>
         <div className="mx-auto grid max-w-7xl gap-4 px-5 pb-24 pt-56 sm:px-8 sm:pb-32 sm:pt-72 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-          <div data-reveal="" className="card flex flex-col bg-white/95 p-7 backdrop-blur sm:p-9">
+          <div data-reveal="head" className="card flex flex-col bg-white/95 p-7 backdrop-blur sm:p-9">
             <h2 id={`cases-${lang}`} className="text-balance text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-5xl">
               <ChipText text={h.statement} tones={["mgmt"]} icons={["grid"]} rise={{}} />
             </h2>
             <p className="r-up mt-6 text-lg leading-relaxed text-ink-2" style={delay(200)}>
               {h.statementText}
             </p>
-            <div className="mt-auto pt-8">
+            <div className="r-up mt-auto pt-8" style={delay(280)}>
               <Link href={`/${lang}/data`} className="btn btn-secondary group">
                 {h.cases.open}
                 <Arrow />
@@ -298,12 +302,12 @@ export default async function Home(props: LangParams) {
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
           <SectionHead eyebrow={h.eyebrows.tools} tone="sun" id={`tools-title-${lang}`} title={h.demoTitle} chipTone="sun" chipIcon="grid" lead={h.demoLead} />
           <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <li className="md:col-span-2">
+            <li data-reveal="" className="r-card md:col-span-2">
               <ToolCard lang={lang} t={t} slug="umkm" wide>
                 <UmkmPreview t={t} r={hero} />
               </ToolCard>
             </li>
-            <li>
+            <li data-reveal="" className="r-card">
               <ToolCard lang={lang} t={t} slug="startup">
                 <ul className="flex flex-wrap gap-1.5">
                   {["Runway", "Burn multiple", "LTV:CAC", "CAC payback", "Rule of 40"].map((m) => (
@@ -314,19 +318,22 @@ export default async function Home(props: LangParams) {
                 </ul>
               </ToolCard>
             </li>
-            <li>
+            <li data-reveal="" className="r-card">
               <ToolCard lang={lang} t={t} slug="fraud">
                 <div className="flex h-20 items-end gap-1.5" aria-hidden="true">
                   {BENFORD.map((p, i) => (
                     <span key={i} className="flex flex-1 flex-col items-center gap-1">
-                      <span className="w-full rounded-t-md bg-law" style={{ height: `${(p / BENFORD[0]) * 56}px`, opacity: 1 - i * 0.07 }} />
+                      <span
+                        className="r-bar w-full rounded-t-md bg-law"
+                        style={{ height: `${(p / BENFORD[0]) * 56}px`, opacity: 1 - i * 0.07, ...delay(220 + wave(i, BENFORD.length, 240)) }}
+                      />
                       <span className="tabular text-[0.625rem] font-medium text-muted">{i + 1}</span>
                     </span>
                   ))}
                 </div>
               </ToolCard>
             </li>
-            <li>
+            <li data-reveal="" className="r-card">
               <ToolCard lang={lang} t={t} slug="statements">
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <p className="rounded-xl bg-sun-soft px-3 py-2">
@@ -340,7 +347,7 @@ export default async function Home(props: LangParams) {
                 </div>
               </ToolCard>
             </li>
-            <li>
+            <li data-reveal="" className="r-card">
               <Link href={`/${lang}/data`} className="card lift group flex h-full flex-col p-6" data-tone="acc">
                 <div className="flex items-start justify-between gap-4">
                   <span className="tile h-11 w-11">
@@ -367,7 +374,7 @@ export default async function Home(props: LangParams) {
       <section id={t.anchors.references} aria-labelledby={`ref-title-${lang}`} className="ground-sky">
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
-            <div data-reveal="">
+            <div data-reveal="head">
               <h2 id={`ref-title-${lang}`} className={H2}>
                 <ChipText text={h.refTitle} tones={["acc"]} rise={{}} />
               </h2>
@@ -376,7 +383,7 @@ export default async function Home(props: LangParams) {
                 {h.verify}
               </p>
             </div>
-            <ol className="card divide-y divide-line px-6 sm:px-8">
+            <ol data-reveal="" className="card r-card divide-y divide-line px-6 sm:px-8">
               {REFERENCES.map((r, i) => (
                 <li key={r.cite} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 py-4">
                   <span className="tabular font-serif text-xl italic leading-6 text-acc">{i + 1}</span>
@@ -401,14 +408,14 @@ export default async function Home(props: LangParams) {
       {/* Close: one more way in */}
       <section aria-labelledby={`close-title-${lang}`}>
         <div className="mx-auto max-w-7xl px-5 pb-16 pt-24 sm:px-8 sm:pb-24 sm:pt-28">
-          <div data-reveal="" className="ground-dawn rounded-[2rem] border border-white px-6 py-16 text-center shadow-card sm:px-12 sm:py-20">
+          <div data-reveal="head" className="ground-dawn rounded-[2rem] border border-white px-6 py-16 text-center shadow-card sm:px-12 sm:py-20">
             <h2 id={`close-title-${lang}`} className={`mx-auto max-w-3xl ${H2}`}>
               <ChipText text={h.close.title} tones={["mgmt"]} icons={["store"]} rise={{}} />
             </h2>
             <p className="r-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2" style={delay(200)}>
               {h.close.text}
             </p>
-            <div className="mt-9 flex flex-col justify-center gap-3 min-[460px]:flex-row">
+            <div className="r-up mt-9 flex flex-col justify-center gap-3 min-[460px]:flex-row" style={delay(260)}>
               <Link href={`/${lang}/umkm`} className="btn btn-primary group">
                 {h.close.primary}
                 <Arrow />
@@ -417,7 +424,7 @@ export default async function Home(props: LangParams) {
                 {h.close.secondary}
               </Link>
             </div>
-            <ul className="mt-10 flex flex-wrap justify-center gap-3">
+            <ul className="r-fade mt-10 flex flex-wrap justify-center gap-3" style={delay(340)}>
               {facts.map((f) => (
                 <li key={f.label} data-tone={f.tone} className="flex items-center gap-2.5 rounded-full bg-white/80 py-1.5 pl-1.5 pr-4 text-sm font-medium text-ink shadow-[0_4px_14px_-8px_rgba(13,27,51,0.25)]">
                   <span className="tile tabular h-8 min-w-8 rounded-full bg-[var(--tone-ink)] px-2 text-sm font-bold">{f.value}</span>
@@ -434,7 +441,7 @@ export default async function Home(props: LangParams) {
 
 function SectionHead({ eyebrow, tone, id, title, chipTone, chipIcon, lead }: { eyebrow: string; tone: ToneName; id: string; title: string; chipTone: ToneName; chipIcon: IconName; lead: string }) {
   return (
-    <div data-reveal="" className="mx-auto max-w-3xl text-center">
+    <div data-reveal="head" className="mx-auto max-w-3xl text-center">
       <Eyebrow tone={tone} className="r-fade">
         {eyebrow}
       </Eyebrow>
@@ -526,23 +533,25 @@ function CasesFigure({ t }: { t: Dict }) {
   const matched = rows.filter((r) => r.ok).length;
 
   return (
-    <figure className="card bg-white/95 p-5 backdrop-blur sm:p-7">
+    <figure data-reveal="" className="card bg-white/95 p-5 backdrop-blur sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <figcaption>
           <span className="block font-semibold">{t.home.cases.title}</span>
           <span className="mt-1 block text-sm text-ink-2">{t.home.cases.matched(matched, rows.length)}</span>
         </figcaption>
-        <p className="tabular font-serif text-[3.25rem] italic leading-[0.8] text-mgmt-ink">
+        {/* The count lands with the last tiles of the wave */}
+        <p className="r-up tabular font-serif text-[3.25rem] italic leading-[0.8] text-mgmt-ink" style={delay(560)}>
           {matched}
           <span className="text-3xl text-muted">/{rows.length}</span>
         </p>
       </div>
       <ul className="mt-6 grid grid-cols-3 gap-2 min-[420px]:grid-cols-5 sm:grid-cols-6">
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <li
             key={r.code}
             data-tone={zoneTone(r.status)}
-            className={`rounded-xl bg-[var(--tone-soft)] px-2.5 py-2 ${r.edge ? "outline-1 -outline-offset-1 outline-dashed outline-[var(--tone)]" : ""}`}
+            className={`r-pop rounded-xl bg-[var(--tone-soft)] px-2.5 py-2 ${r.edge ? "outline-1 -outline-offset-1 outline-dashed outline-[var(--tone)]" : ""}`}
+            style={delay(wave(i, rows.length, 520))}
           >
             <span className="tabular block text-sm font-semibold text-ink">{r.code}</span>
             <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-[var(--tone-ink)]">

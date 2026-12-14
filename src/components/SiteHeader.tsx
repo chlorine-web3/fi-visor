@@ -110,18 +110,20 @@ export function SiteHeader() {
             aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             onClick={() => setOpen((o) => !o)}
           >
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-              {open ? <path d="M4 4l10 10M14 4L4 14" /> : <path d="M3 6h12M3 12h12" />}
+            {/* Two bars that turn into a cross as the menu opens (globals.css, the menu) */}
+            <svg className="menu-icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M3 6h12" />
+              <path d="M3 12h12" />
             </svg>
           </button>
         </div>
       </div>
 
-      {/* Menu below lg: the page's sections, then the four tools */}
+      {/* Menu below lg: the page's sections, then the four tools. It grows out of the button and folds back into it. */}
       <div
         id={menuId}
         hidden={!open}
-        className="pointer-events-auto mx-auto mt-2 max-h-[calc(100svh-6rem)] max-w-[76rem] overflow-y-auto rounded-[1.75rem] border border-white/80 bg-white/95 p-3 shadow-float backdrop-blur-md lg:hidden"
+        className="menu-pop pointer-events-auto mx-auto mt-2 max-h-[calc(100svh-6rem)] max-w-[76rem] overflow-y-auto rounded-[1.75rem] border border-white/80 bg-white/95 p-3 shadow-float backdrop-blur-md lg:hidden"
       >
         <nav aria-label={t.nav.main}>
           <ul>

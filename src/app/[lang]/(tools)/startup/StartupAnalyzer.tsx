@@ -151,7 +151,7 @@ export function StartupAnalyzer() {
               <CashChart points={result.projection} />
               <details className="mt-3 text-sm">
                 <summary className="flex min-h-11 cursor-pointer items-center text-ink-2 hover:text-ink">{s.showTable}</summary>
-                <div className="mt-2 max-h-72 overflow-auto rounded-lg border border-line">
+                <div className="disclose mt-2 max-h-72 overflow-auto rounded-lg border border-line">
                   <table className="tabular w-full text-right text-xs">
                     <thead className="sticky top-0 bg-surface-2 text-ink-2">
                       <tr>

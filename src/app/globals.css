@@ -370,7 +370,7 @@ body {
 }
 }
 
-/* ---------- The one entrance: the hero rises once on first load ---------- */
+/* ---------- The one entrance: the hero, and each tool page's title, rise once on first load ---------- */
 @media (prefers-reduced-motion: no-preference) {
   [data-enter]:not([data-entered]) .e-up {
     animation: e-up 640ms var(--ease) var(--d, 0ms) both;
@@ -378,9 +378,10 @@ body {
   [data-enter]:not([data-entered]) .e-rise {
     animation: e-rise 900ms var(--ease) var(--d, 0ms) both;
   }
+  /* The product window's zone bars draw as the window lands (ProductWindow, ZoneStrip) */
   [data-enter]:not([data-entered]) .e-bar {
     transform-origin: left;
-    animation: e-bar 900ms var(--ease) var(--d, 0ms) both;
+    animation: e-bar 700ms var(--ease) var(--d, 0ms) both;
   }
 }
 @keyframes e-up {
@@ -401,7 +402,7 @@ body {
   }
 }
 
-/* ---------- Words that rise: the hero's headline on load, section headings as they come into view ---------- */
+/* ---------- Arrivals: the headline's words on load; headings, cards, tiles and charts once the reader reaches them ---------- */
 /* Each word sits in a mask that clips only below its line, where the word comes from (ChipText rise). */
 .w-mask {
   display: inline-block;
@@ -410,31 +411,71 @@ body {
 .w-rise {
   display: inline-block;
 }
+/* A chart's bar grows from its axis */
+.r-bar {
+  transform-origin: 50% 100%;
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-enter]:not([data-entered]) .w-rise {
     animation: w-rise 760ms var(--ease) var(--d, 0ms) both;
   }
-  /* A heading group the reader has not reached yet (motion.tsx, RevealOnScroll): words below their mask, the rest faded */
+  /*
+   * A group the reader has not reached yet (motion.tsx, RevealOnScroll) waits out of place: words below their mask,
+   * a lead 12px down, a card 24px down, a tile small, a bar flat, the footer's wordmark under the page's edge,
+   * decoration faded. .r-up and .r-card also work on the group itself.
+   */
   [data-armed]:not([data-revealed]) .w-rise {
     transform: translateY(calc(100% + 0.32em));
   }
-  [data-armed]:not([data-revealed]) .r-up {
+  :is([data-armed]:not([data-revealed]) .r-up, .r-up[data-armed]:not([data-revealed])) {
     opacity: 0;
     transform: translateY(12px);
+  }
+  :is([data-armed]:not([data-revealed]) .r-card, .r-card[data-armed]:not([data-revealed])) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  [data-armed]:not([data-revealed]) .r-pop {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  [data-armed]:not([data-revealed]) .r-bar {
+    transform: scaleY(0);
+  }
+  [data-armed]:not([data-revealed]) .r-edge {
+    transform: translateY(100%);
   }
   [data-armed]:not([data-revealed]) .r-fade {
     opacity: 0;
   }
+  /* Reached: each part waits for its group's turn in the row (--b) plus its own place in the group (--d) */
   [data-armed][data-revealed] .w-rise {
-    transition: transform 760ms var(--ease) var(--d, 0ms);
+    transition: transform 760ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
   }
-  [data-armed][data-revealed] .r-up {
+  :is([data-armed][data-revealed] .r-up, .r-up[data-armed][data-revealed]) {
     transition:
-      opacity 640ms var(--ease) var(--d, 0ms),
-      transform 640ms var(--ease) var(--d, 0ms);
+      opacity 640ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms)),
+      transform 640ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
+  }
+  /* A card is readable before it has settled: its fade ends first */
+  :is([data-armed][data-revealed] .r-card, .r-card[data-armed][data-revealed]) {
+    transition:
+      opacity 560ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms)),
+      transform 760ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
+  }
+  [data-armed][data-revealed] .r-pop {
+    transition:
+      opacity 480ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms)),
+      transform 480ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
+  }
+  [data-armed][data-revealed] .r-bar {
+    transition: transform 620ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
+  }
+  [data-armed][data-revealed] .r-edge {
+    transition: transform 1000ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
   }
   [data-armed][data-revealed] .r-fade {
-    transition: opacity 640ms var(--ease) var(--d, 0ms);
+    transition: opacity 640ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
   }
 }
 @keyframes w-rise {
@@ -442,19 +483,101 @@ body {
     transform: translateY(calc(100% + 0.32em));
   }
 }
-/* Reduced motion: no travel and no wave, the heading group fades in together */
+/* Reduced motion: no travel, no wave and no turns; each group fades in whole */
 @media (prefers-reduced-motion: reduce) {
-  [data-armed]:not([data-revealed]) :is(.w-rise, .r-up, .r-fade) {
+  :is(
+      [data-armed]:not([data-revealed]) :is(.w-rise, .r-up, .r-card, .r-pop, .r-bar, .r-edge, .r-fade),
+      [data-armed]:not([data-revealed]):is(.r-up, .r-card)
+    ) {
     opacity: 0;
   }
-  [data-armed][data-revealed] :is(.w-rise, .r-up, .r-fade) {
+  :is(
+      [data-armed][data-revealed] :is(.w-rise, .r-up, .r-card, .r-pop, .r-bar, .r-edge, .r-fade),
+      [data-armed][data-revealed]:is(.r-up, .r-card)
+    ) {
     transition: opacity 320ms var(--ease);
   }
 }
 @media print {
-  :is(.w-rise, .r-up, .r-fade) {
+  :is(.w-rise, .r-up, .r-card, .r-pop, .r-bar, .r-edge, .r-fade) {
     transform: none !important;
     opacity: 1 !important;
+  }
+}
+
+/* ---------- The menu below lg grows out of its button and folds back into it (SiteHeader) ---------- */
+/* The button's two bars turn into a cross with it: each bar turns about its own middle onto the cross's diagonal */
+.menu-icon path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[aria-expanded="true"] > .menu-icon path:first-child {
+  transform: translateY(3px) rotate(45deg) scaleX(1.18);
+}
+[aria-expanded="true"] > .menu-icon path:last-child {
+  transform: translateY(-3px) rotate(-45deg) scaleX(1.18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu-icon path {
+    transition: transform 200ms var(--ease);
+  }
+  /* In from the button's corner; out the same way, quicker. `hidden` takes it out only once it has gone. */
+  .menu-pop {
+    transform-origin: 100% 0;
+    transition:
+      opacity 200ms var(--ease),
+      transform 200ms var(--ease),
+      display 200ms allow-discrete;
+  }
+  .menu-pop[hidden] {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+    transition-duration: 140ms;
+  }
+  @starting-style {
+    .menu-pop {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+    }
+  }
+}
+/* Reduced motion: the menu fades, the icon swaps */
+@media (prefers-reduced-motion: reduce) {
+  .menu-pop {
+    transition:
+      opacity 150ms var(--ease),
+      display 150ms allow-discrete;
+  }
+  .menu-pop[hidden] {
+    opacity: 0;
+  }
+  @starting-style {
+    .menu-pop {
+      opacity: 0;
+    }
+  }
+}
+
+/* ---------- A disclosure's content settles in as it opens; closing is instant (umkm.tsx CaseRow, the startup table) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  details[open] > .disclose {
+    animation: disclose 200ms var(--ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details[open] > .disclose {
+    animation: disclose-fade 200ms var(--ease);
+  }
+}
+@keyframes disclose {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes disclose-fade {
+  from {
+    opacity: 0;
   }
 }
 

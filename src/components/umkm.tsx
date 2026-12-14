@@ -62,7 +62,7 @@ function CaseRow({ code, topic, lang, aside, children }: { code: string; topic: 
           <path d="M6 3l5 5-5 5" />
         </svg>
       </summary>
-      <div lang={lang === "id" ? undefined : "id"} className="space-y-3 pb-4 pl-[3.25rem] text-sm leading-relaxed text-ink-2">
+      <div lang={lang === "id" ? undefined : "id"} className="disclose space-y-3 pb-4 pl-[3.25rem] text-sm leading-relaxed text-ink-2">
         {children}
       </div>
     </details>

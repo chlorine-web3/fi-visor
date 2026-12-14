@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TOOL_SLUGS, Wordmark } from "@/components/brand";
+import { RevealOnScroll } from "@/components/motion";
 import { LangSwitch } from "@/components/SiteHeader";
 import type { Dict } from "@/i18n/dictionaries";
 import type { Lang } from "@/lib/lang";
@@ -31,7 +32,10 @@ export function SiteFooter({ lang, t }: { lang: Lang; t: Dict }) {
   ];
 
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-surface">
+    <footer id={`footer-${lang}`} className="relative overflow-hidden border-t border-line bg-surface">
+      {/* The footer stays put as pages change, so its wordmark rises once a visit. It sits at the very end and can't
+          scroll up far, so it plays as soon as it shows. */}
+      <RevealOnScroll root={`footer-${lang}`} margin="0px" />
       <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-16 sm:px-8 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] md:gap-8">
         <div className="max-w-sm">
           <Link href={`/${lang}`} aria-label={t.nav.home} className="inline-flex min-h-11 items-center">
@@ -71,12 +75,13 @@ export function SiteFooter({ lang, t }: { lang: Lang; t: Dict }) {
         </div>
       </div>
 
-      {/* The big faint wordmark the page ends on */}
+      {/* The big faint wordmark the page ends on; it rises out of the page's bottom edge, which clips it */}
       <p
         aria-hidden="true"
+        data-reveal=""
         className="pointer-events-none -mb-[0.2em] select-none text-center text-[clamp(6rem,25vw,24rem)] font-extrabold leading-[0.8] tracking-[-0.07em] text-[#e3f4e9]"
       >
-        fivisor
+        <span className="r-edge block">fivisor</span>
       </p>
     </footer>
   );

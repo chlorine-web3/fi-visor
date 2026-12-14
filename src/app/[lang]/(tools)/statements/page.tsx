@@ -9,10 +9,10 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 }
 
 export default async function StatementsPage(props: LangParams) {
-  const { t } = await pageLocale(props);
+  const { lang, t } = await pageLocale(props);
   return (
     <>
-      <PageHeader title={t.statements.title} lead={t.statements.lead} />
+      <PageHeader id={`head-statements-${lang}`} title={t.statements.title} lead={t.statements.lead} />
       <StatementAnalyzer />
     </>
   );

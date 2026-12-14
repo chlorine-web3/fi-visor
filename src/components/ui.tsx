@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { ChipText } from "./brand";
+import { EnterOnce } from "./motion";
 
 export type Tone = "good" | "warn" | "serious" | "bad" | "neutral";
 
@@ -10,11 +12,21 @@ export function Card({ children, className = "", tone }: { children: ReactNode; 
   );
 }
 
-export function PageHeader({ title, lead }: { title: string; lead: ReactNode }) {
+/**
+ * A page's title and lead. On the page's first showing the title's words rise one after another and the lead follows,
+ * as on the home page (globals.css, the one entrance); `id` must be unique to the page and language, since Next keeps
+ * visited pages in the DOM.
+ */
+export function PageHeader({ id, title, lead }: { id: string; title: string; lead: ReactNode }) {
   return (
-    <div className="mb-10 max-w-3xl">
-      <h1 className="text-balance text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[3.4rem]">{title}</h1>
-      <p className="mt-4 text-lg leading-relaxed text-ink-2">{lead}</p>
+    <div id={id} data-enter="" className="mb-10 max-w-3xl">
+      <EnterOnce target={id} />
+      <h1 className="text-balance text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[3.4rem]">
+        <ChipText text={title} tones={["acc"]} rise={{}} />
+      </h1>
+      <p className="e-up mt-4 text-lg leading-relaxed text-ink-2" style={{ "--d": "200ms" } as CSSProperties}>
+        {lead}
+      </p>
     </div>
   );
 }

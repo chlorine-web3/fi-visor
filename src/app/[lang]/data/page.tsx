@@ -42,7 +42,7 @@ export default async function DataPage(props: LangParams) {
     <div className="relative isolate">
       <div className="absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[linear-gradient(180deg,#dcebff_0%,#eaf6ef_55%,var(--page)_100%)]" aria-hidden="true" />
       <div className="mx-auto w-full max-w-7xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40">
-      <PageHeader title={d.title} lead={d.lead} />
+      <PageHeader id={`head-data-${lang}`} title={d.title} lead={d.lead} />
       {u.caseLang && <p className="-mt-4 mb-8 text-sm text-muted">{u.caseLang}</p>}
 
       <nav aria-label={d.toc} className="mb-14">

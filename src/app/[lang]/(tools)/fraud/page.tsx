@@ -9,10 +9,10 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 }
 
 export default async function FraudPage(props: LangParams) {
-  const { t } = await pageLocale(props);
+  const { lang, t } = await pageLocale(props);
   return (
     <>
-      <PageHeader title={t.fraud.title} lead={t.fraud.lead} />
+      <PageHeader id={`head-fraud-${lang}`} title={t.fraud.title} lead={t.fraud.lead} />
       <FraudScanner />
     </>
   );

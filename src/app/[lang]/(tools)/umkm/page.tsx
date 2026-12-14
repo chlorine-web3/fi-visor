@@ -9,10 +9,10 @@ export async function generateMetadata(props: LangParams): Promise<Metadata> {
 }
 
 export default async function UmkmPage(props: LangParams) {
-  const { t } = await pageLocale(props);
+  const { lang, t } = await pageLocale(props);
   return (
     <>
-      <PageHeader title={t.umkm.title} lead={t.umkm.lead} />
+      <PageHeader id={`head-umkm-${lang}`} title={t.umkm.title} lead={t.umkm.lead} />
       <UmkmCheck />
     </>
   );
