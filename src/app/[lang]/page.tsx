@@ -65,7 +65,7 @@ export default async function Home(props: LangParams) {
             className="object-cover object-[50%_45%] saturate-[0.85]"
           />
           {/* Charcoal over the stall: dimmer at the top under the header, darkest where the page takes over */}
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(28,28,28,0.6)_0%,rgba(28,28,28,0.42)_30%,rgba(28,28,28,0.5)_55%,rgba(28,28,28,0.86)_80%,#1c1c1c_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(28,28,28,0.7)_0%,rgba(28,28,28,0.5)_30%,rgba(28,28,28,0.5)_55%,rgba(28,28,28,0.86)_80%,#1c1c1c_100%)]" />
           {/* Shade behind the copy, so the words sit on calm dark and the tailor's stall shows at the edges */}
           <div className="absolute inset-0 bg-[radial-gradient(52%_42%_at_50%_44%,rgba(28,28,28,0.82)_0%,rgba(28,28,28,0.6)_45%,rgba(28,28,28,0)_100%)] max-lg:bg-[linear-gradient(180deg,rgba(28,28,28,0.3)_0%,rgba(28,28,28,0.8)_22%,rgba(28,28,28,0.86)_82%,rgba(28,28,28,0.4)_100%)]" />
         </div>
@@ -181,7 +181,7 @@ export default async function Home(props: LangParams) {
                   <span className="tile h-12 w-12 rounded-2xl">
                     <Icon name={DISCIPLINES[i].icon} className="h-6 w-6" />
                   </span>
-                  <span className="tabular font-mono text-[2.5rem] font-medium leading-[0.85] tracking-[-0.04em] text-[var(--tone)]">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="tabular font-mono text-[2rem] font-medium sm:text-[2.5rem] leading-[0.85] tracking-[-0.04em] text-[var(--tone)]">{String(i + 1).padStart(2, "0")}</span>
                 </div>
                 <p className="mt-7 text-sm font-semibold text-[var(--tone-ink)]">{s.title}</p>
                 <h3 className="mt-1 text-balance text-[1.375rem] font-semibold leading-snug tracking-[-0.02em]">{s.question}</h3>
