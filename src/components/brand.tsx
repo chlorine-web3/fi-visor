@@ -142,15 +142,10 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
   );
 }
 
-/** A coloured word in a headline. */
-export function Chip({ tone, icon, children }: { tone: ToneName; icon?: IconName; children: ReactNode }) {
+/** A coloured word in a headline, ruled off in its discipline's colour. */
+export function Chip({ tone, children }: { tone: ToneName; children: ReactNode }) {
   return (
     <span className="chip" data-tone={tone}>
-      {icon && (
-        <span className="chip__tile" aria-hidden="true">
-          <Icon name={icon} className="" />
-        </span>
-      )}
       {children}
     </span>
   );
@@ -158,42 +153,39 @@ export function Chip({ tone, icon, children }: { tone: ToneName; icon?: IconName
 
 /**
  * Copy with coloured words: "Satu laporan, [tiga] pertanyaan" sets "tiga" as a chip.
- * The n-th bracketed word takes the n-th tone and icon.
+ * The n-th bracketed word takes the n-th tone.
  */
 export function ChipText({
   text,
   tones,
-  icons = [],
   rise,
 }: {
   text: string;
   tones: readonly ToneName[];
-  icons?: readonly (IconName | undefined)[];
   /** Set the words up to rise into place one after another (globals.css, "Words that rise"); start is the first word's delay in ms. */
   rise?: { start?: number };
 }) {
-  if (rise) return <RiseText text={text} tones={tones} icons={icons} start={rise.start ?? 0} />;
+  if (rise) return <RiseText text={text} tones={tones} start={rise.start ?? 0} />;
   let n = 0;
   const parts = text.split(/(\[[^\]]+\])/).filter(Boolean);
   return (
     <>
       {parts.map((part, i) => {
-        // A comma or stop right after a chip stays on the chip's line, tight against it
+        // A comma or stop right after a chip stays on the chip's line
         const glued = i > 0 && parts[i - 1].startsWith("[") && /^[,.;:!?]/.test(part) ? 1 : 0;
         if (part.startsWith("[") && part.endsWith("]")) {
           const k = n++;
           const next = parts[i + 1];
           const mark = next && /^[,.;:!?]/.test(next) ? next[0] : "";
           const chip = (
-            <Chip tone={tones[k % tones.length]} icon={icons[k]}>
+            <Chip tone={tones[k % tones.length]}>
               {part.slice(1, -1)}
             </Chip>
           );
           return mark ? (
             <span key={i} className="whitespace-nowrap">
               {chip}
-              {/* The comma or stop sits against the chip's ground, not a space away from it */}
-              <span className="-ml-[0.16em]">{mark}</span>
+              {mark}
             </span>
           ) : (
             <span key={i}>{chip}</span>
@@ -211,7 +203,7 @@ type RiseToken = { word: string } | { chip: string; mark: string; k: number };
  * ChipText with every word, and every chip with its comma, in its own mask, so each can rise from below its line.
  * The delays bunch up towards the end (an ease-out over the words): the first words lead, the rest land as one wave.
  */
-function RiseText({ text, tones, icons, start }: { text: string; tones: readonly ToneName[]; icons: readonly (IconName | undefined)[]; start: number }) {
+function RiseText({ text, tones, start }: { text: string; tones: readonly ToneName[]; start: number }) {
   const tokens: (RiseToken | " ")[] = [];
   let n = 0;
   const parts = text.split(/(\[[^\]]+\])/).filter(Boolean);
@@ -243,10 +235,8 @@ function RiseText({ text, tones, icons, start }: { text: string; tones: readonly
                 x.word
               ) : (
                 <>
-                  <Chip tone={tones[x.k % tones.length]} icon={icons[x.k]}>
-                    {x.chip}
-                  </Chip>
-                  {x.mark && <span className="-ml-[0.16em]">{x.mark}</span>}
+                  <Chip tone={tones[x.k % tones.length]}>{x.chip}</Chip>
+                  {x.mark}
                 </>
               )}
             </span>
@@ -268,14 +258,14 @@ export function Eyebrow({ tone, children, className = "" }: { tone?: ToneName; c
   );
 }
 
-/** Fivisor's mark: three rising bars, one per decision, on a navy tile. */
+/** Fivisor's mark: three rising bars, one per decision, in the disciplines' colours on a stone tile. */
 export function Logo({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#0d1b33" />
-      <rect x="8" y="15" width="4" height="9" rx="2" fill="#4b8bff" />
-      <rect x="14" y="11" width="4" height="13" rx="2" fill="#ff8a3d" />
-      <rect x="20" y="7" width="4" height="17" rx="2" fill="#2fc46b" />
+      <rect width="32" height="32" rx="8" fill="#f1f1ef" />
+      <rect x="8" y="15" width="4" height="9" rx="1" fill="#41566f" />
+      <rect x="14" y="11" width="4" height="13" rx="1" fill="#8a5a3c" />
+      <rect x="20" y="7" width="4" height="17" rx="1" fill="#4d6a4c" />
     </svg>
   );
 }

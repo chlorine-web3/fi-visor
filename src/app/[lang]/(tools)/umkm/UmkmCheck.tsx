@@ -156,10 +156,10 @@ function Results({ r }: { r: UmkmResult }) {
 
   return (
     <>
-      <Card className="bg-[linear-gradient(160deg,var(--tone-soft),#fff_55%)]" tone={zoneTone(r.status)}>
+      <Card className="bg-[var(--tone-soft)]" tone={zoneTone(r.status)}>
         <p className="text-sm font-medium text-ink-2">{u.statusTitle}</p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <p className="font-serif text-6xl italic leading-none text-[var(--tone-ink)]">{u.zones[r.status]}</p>
+          <p className="font-mono text-5xl font-medium leading-none tracking-[-0.04em] text-[var(--tone-ink)]">{u.zones[r.status]}</p>
           <p className="flex items-center gap-2 text-sm text-ink-2">
             <StatusIcon tone={zoneTone(r.status)} />
             {u.statusNote(r.berisiko, r.waspada)}
@@ -239,7 +239,7 @@ function Decision({ n, title, verdict, casesTitle, note, children }: { n: number
           <p className="text-sm font-semibold text-[var(--tone-ink)]">{t.umkm.step(n)}</p>
           <h2 className="mt-0.5 text-xl font-semibold tracking-[-0.02em]">{title}</h2>
         </div>
-        <span className="tabular hidden font-serif text-5xl italic leading-[0.8] text-[var(--tone)] sm:block" aria-hidden="true">
+        <span className="tabular hidden font-mono text-4xl font-medium leading-[0.8] text-[var(--tone)] sm:block" aria-hidden="true">
           {String(n).padStart(2, "0")}
         </span>
       </div>

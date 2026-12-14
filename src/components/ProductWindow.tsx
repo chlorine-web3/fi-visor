@@ -66,7 +66,7 @@ export function ProductWindow({ t, className = "" }: { t: Dict; className?: stri
             {TOOL_SLUGS.map((s) => (
               <li key={s}>
                 <span
-                  className={`flex h-10 items-center gap-2.5 rounded-xl px-2 text-sm font-medium ${s === "umkm" ? "bg-surface text-ink shadow-[0_1px_3px_rgba(13,27,51,0.1)]" : "text-ink-2"}`}
+                  className={`flex h-10 items-center gap-2.5 rounded-xl px-2 text-sm font-medium ${s === "umkm" ? "bg-surface-2 text-ink ring-1 ring-line" : "text-ink-2"}`}
                 >
                   <span className="tile h-7 w-7 rounded-lg" data-tone={TOOL_TONES[s]}>
                     <Icon name={TOOL_ICONS[s]} className="h-4 w-4" />
@@ -131,9 +131,9 @@ export function ProductWindow({ t, className = "" }: { t: Dict; className?: stri
 
           <div className="mt-2.5 grid gap-2.5 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
             {/* Status and red flags */}
-            <div className="rounded-2xl p-4" data-tone={zoneTone(r.status)} style={{ background: "linear-gradient(160deg, var(--tone-soft), #fff 85%)" }}>
+            <div className="rounded-2xl bg-[var(--tone-soft)] p-4" data-tone={zoneTone(r.status)}>
               <p className="text-xs font-medium text-ink-2">{u.statusTitle}</p>
-              <p className="e-up mt-1 font-serif text-5xl italic leading-none text-[var(--tone-ink)]" style={delay(STATUS_AT)}>
+              <p className="e-up mt-1 font-mono text-4xl font-medium leading-none tracking-[-0.04em] text-[var(--tone-ink)]" style={delay(STATUS_AT)}>
                 {u.zones[r.status]}
               </p>
               <p className="mt-2 flex items-center gap-2 text-xs text-ink-2">

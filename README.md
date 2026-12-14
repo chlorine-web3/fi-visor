@@ -39,7 +39,7 @@ src/
   components/     UI primitives, header, footer, SVG charts; brand.tsx holds the icons, the coloured headline chips and the logo
   assets/         Stand-in photographs (Wikimedia Commons, credited in the footer)
   app/[lang]/opengraph-image.tsx  Share image for each language, rendered at build time
-assets/fonts/     Plus Jakarta Sans and Instrument Serif for the share image (SIL Open Font License, see the OFL files)
+assets/fonts/     IBM Plex Sans and Plex Mono for the share image (SIL Open Font License, see OFL-IBMPlex.txt)
   data/dataset.ts The group's dataset, generated from data/Fivisor Dataset.xlsx (regenerate, do not edit by hand)
   lib/            Analysis engines (pure TypeScript, unit-tested)
     umkm.ts         SME indicators, status rule, red flags and decisions; mirrors the formulas of the Uji_W sheet

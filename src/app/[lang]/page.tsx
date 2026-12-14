@@ -12,7 +12,7 @@ import type { Dict } from "@/i18n/dictionaries";
 import { pageLocale, pageMetadata, type LangParams } from "@/i18n/page";
 import type { Lang } from "@/lib/lang";
 import { analyzeUmkm, INDICATORS, type UmkmResult } from "@/lib/umkm";
-import sky from "@/assets/sky-hills.jpg";
+import tailor from "@/assets/tailor-market.jpg";
 
 /** Revenue, costs, cash, receivables and debt. */
 const FIELD_COUNT = 5;
@@ -55,18 +55,19 @@ export default async function Home(props: LangParams) {
         <RevealOnScroll root={`main-${lang}`} />
         <div className="absolute inset-x-0 top-0 -z-10 h-[46rem] sm:h-[52rem] lg:h-[56rem]">
           <Image
-            src={sky}
+            src={tailor}
             alt={h.heroAlt}
             fill
             preload
             sizes="(max-width: 639px) 340vw, (max-width: 1023px) 200vw, 100vw"
             placeholder="blur"
             data-source="stand-in"
-            className="object-cover object-[50%_30%]"
+            className="object-cover object-[50%_45%] saturate-[0.85]"
           />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(247,249,252,0.55)_0%,rgba(247,249,252,0.2)_30%,rgba(247,249,252,0.1)_55%,rgba(247,249,252,0.6)_80%,#f7f9fc_100%)]" />
-          {/* Morning haze behind the copy, so the words sit on calm light and the hills stay at the edges */}
-          <div className="absolute inset-0 bg-[radial-gradient(52%_42%_at_50%_44%,rgba(247,249,252,0.94)_0%,rgba(247,249,252,0.78)_42%,rgba(247,249,252,0)_100%)] max-lg:bg-[linear-gradient(180deg,rgba(247,249,252,0.1)_0%,rgba(247,249,252,0.86)_22%,rgba(247,249,252,0.9)_82%,rgba(247,249,252,0.2)_100%)]" />
+          {/* Charcoal over the stall: dimmer at the top under the header, darkest where the page takes over */}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(28,28,28,0.6)_0%,rgba(28,28,28,0.42)_30%,rgba(28,28,28,0.5)_55%,rgba(28,28,28,0.86)_80%,#1c1c1c_100%)]" />
+          {/* Shade behind the copy, so the words sit on calm dark and the tailor's stall shows at the edges */}
+          <div className="absolute inset-0 bg-[radial-gradient(52%_42%_at_50%_44%,rgba(28,28,28,0.82)_0%,rgba(28,28,28,0.6)_45%,rgba(28,28,28,0)_100%)] max-lg:bg-[linear-gradient(180deg,rgba(28,28,28,0.3)_0%,rgba(28,28,28,0.8)_22%,rgba(28,28,28,0.86)_82%,rgba(28,28,28,0.4)_100%)]" />
         </div>
 
         <div className="mx-auto max-w-6xl px-5 pt-32 text-center sm:px-8 sm:pt-36 short:pt-28">
@@ -87,7 +88,7 @@ export default async function Home(props: LangParams) {
             id={`hero-title-${lang}`}
             className="mx-auto mt-4 max-w-5xl text-balance text-[2.5rem] font-medium leading-[1.12] tracking-[-0.03em] sm:text-[3.4rem] lg:text-[clamp(3.25rem,min(4.6vw,8svh),4.25rem)]"
           >
-            <ChipText text={h.headline} tones={["acc", "law", "mgmt"]} icons={["calc", "scale", "flag"]} rise={{ start: 80 }} />
+            <ChipText text={h.headline} tones={["acc", "law", "mgmt"]} rise={{ start: 80 }} />
           </h1>
           <p className="e-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2 sm:text-xl short:mt-4" style={delay(260)}>
             {h.lead}
@@ -114,7 +115,7 @@ export default async function Home(props: LangParams) {
           <div data-reveal="head" className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
             <div>
               <h2 id={`about-title-${lang}`} className={H2}>
-                <ChipText text={a.title} tones={["mgmt"]} icons={["leaf"]} rise={{}} />
+                <ChipText text={a.title} tones={["mgmt"]} rise={{}} />
               </h2>
             </div>
             <p className="r-up text-xl leading-relaxed text-ink" style={delay(200)}>
@@ -126,8 +127,8 @@ export default async function Home(props: LangParams) {
             {facts.map((f) => (
               <div key={f.label} data-tone={f.tone} data-reveal="" className="r-card flex flex-col rounded-3xl bg-[var(--tone-soft)] p-5 sm:p-6">
                 <dt className="font-medium text-[var(--tone-ink)]">{f.label}</dt>
-                {/* A stat is its figure and its label: an upright serif figure, the italic kept for words in chips */}
-                <dd className="tabular order-first mb-5 font-serif text-[2.4rem] leading-[0.8] text-[var(--tone-ink)] sm:mb-8 sm:text-[3.25rem]">{f.value}</dd>
+                {/* A stat is its figure and its label: the figure set in mono, in its discipline's ink */}
+                <dd className="tabular order-first mb-5 font-mono text-[2.25rem] font-medium leading-[0.85] tracking-[-0.04em] text-[var(--tone-ink)] sm:mb-8 sm:text-[3rem]">{f.value}</dd>
               </div>
             ))}
           </dl>
@@ -172,7 +173,7 @@ export default async function Home(props: LangParams) {
       {/* How it works: the three questions, in order, each with what it returns for the hero's case */}
       <section id={t.anchors.how} aria-labelledby={`how-title-${lang}`}>
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-          <SectionHead eyebrow={h.eyebrows.how} tone="law" id={`how-title-${lang}`} title={h.howTitle} chipTone="law" chipIcon="grid" lead={h.howLead} />
+          <SectionHead eyebrow={h.eyebrows.how} tone="law" id={`how-title-${lang}`} title={h.howTitle} chipTone="law" lead={h.howLead} />
           <ol className="mt-14 grid gap-5 lg:grid-cols-3">
             {h.steps.map((s, i) => (
               <li key={s.title} data-reveal="" className="card r-card flex min-w-0 flex-col p-6 sm:p-7" data-tone={DISCIPLINES[i].tone}>
@@ -180,7 +181,7 @@ export default async function Home(props: LangParams) {
                   <span className="tile h-12 w-12 rounded-2xl">
                     <Icon name={DISCIPLINES[i].icon} className="h-6 w-6" />
                   </span>
-                  <span className="tabular font-serif text-[3.25rem] italic leading-[0.8] text-[var(--tone)]">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="tabular font-mono text-[2.5rem] font-medium leading-[0.85] tracking-[-0.04em] text-[var(--tone)]">{String(i + 1).padStart(2, "0")}</span>
                 </div>
                 <p className="mt-7 text-sm font-semibold text-[var(--tone-ink)]">{s.title}</p>
                 <h3 className="mt-1 text-balance text-[1.375rem] font-semibold leading-snug tracking-[-0.02em]">{s.question}</h3>
@@ -200,7 +201,7 @@ export default async function Home(props: LangParams) {
       {/* The four indicators and their zones */}
       <section id={t.anchors.indicators} aria-labelledby={`ind-title-${lang}`} className="ground-meadow">
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-          <SectionHead eyebrow={h.eyebrows.indicators} tone="mgmt" id={`ind-title-${lang}`} title={h.indicatorsTitle} chipTone="acc" chipIcon="pulse" lead={h.indicatorsText} />
+          <SectionHead eyebrow={h.eyebrows.indicators} tone="mgmt" id={`ind-title-${lang}`} title={h.indicatorsTitle} chipTone="acc" lead={h.indicatorsText} />
           <ul className="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {INDICATORS.map((k, n) => {
               const ind = t.umkm.indicators[k];
@@ -241,7 +242,7 @@ export default async function Home(props: LangParams) {
       {/* Tools */}
       <section id={t.anchors.demo} aria-labelledby={`tools-title-${lang}`}>
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
-          <SectionHead eyebrow={h.eyebrows.tools} tone="sun" id={`tools-title-${lang}`} title={h.demoTitle} chipTone="sun" chipIcon="grid" lead={h.demoLead} />
+          <SectionHead eyebrow={h.eyebrows.tools} tone="sun" id={`tools-title-${lang}`} title={h.demoTitle} chipTone="sun" lead={h.demoLead} />
           <ul className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <li data-reveal="" className="r-card md:col-span-2">
               <ToolCard lang={lang} t={t} slug="umkm" wide>
@@ -278,11 +279,11 @@ export default async function Home(props: LangParams) {
               <ToolCard lang={lang} t={t} slug="statements">
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <p className="rounded-xl bg-sun-soft px-3 py-2">
-                    <span className="block text-xs font-medium text-[#8a5a00]">Beneish M</span>
+                    <span className="block text-xs font-medium text-[var(--sun-ink)]">Beneish M</span>
                     <span className="tabular font-semibold">&gt; −1.78</span>
                   </p>
                   <p className="rounded-xl bg-sun-soft px-3 py-2">
-                    <span className="block text-xs font-medium text-[#8a5a00]">Altman Z″</span>
+                    <span className="block text-xs font-medium text-[var(--sun-ink)]">Altman Z″</span>
                     <span className="tabular font-semibold">1.1 · 2.6</span>
                   </p>
                 </div>
@@ -314,9 +315,9 @@ export default async function Home(props: LangParams) {
       {/* Close: one more way in */}
       <section aria-labelledby={`close-title-${lang}`}>
         <div className="mx-auto max-w-7xl px-5 pb-16 pt-24 sm:px-8 sm:pb-24 sm:pt-28">
-          <div data-reveal="head" className="ground-dawn rounded-[2rem] border border-white px-6 py-16 text-center shadow-card sm:px-12 sm:py-20">
+          <div data-reveal="head" className="ground-dawn rounded-[2rem] px-6 py-16 text-center sm:px-12 sm:py-20">
             <h2 id={`close-title-${lang}`} className={`mx-auto max-w-3xl ${H2}`}>
-              <ChipText text={h.close.title} tones={["mgmt"]} icons={["store"]} rise={{}} />
+              <ChipText text={h.close.title} tones={["mgmt"]} rise={{}} />
             </h2>
             <p className="r-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2" style={delay(200)}>
               {h.close.text}
@@ -333,7 +334,7 @@ export default async function Home(props: LangParams) {
             {/* What it costs to try, right before trying it (the About section already gives the figures) */}
             <ul className="r-fade mt-10 flex flex-wrap justify-center gap-3" style={delay(340)}>
               {h.assurances.map((x) => (
-                <li key={x} className="flex items-center gap-2.5 rounded-xl border border-line bg-white/85 py-2 pl-2 pr-4 text-sm font-medium text-ink">
+                <li key={x} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface py-2 pl-2 pr-4 text-sm font-medium text-ink">
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent/10 text-accent" aria-hidden="true">
                     <Icon name="check" className="h-4 w-4" />
                   </span>
@@ -348,14 +349,14 @@ export default async function Home(props: LangParams) {
   );
 }
 
-function SectionHead({ eyebrow, tone, id, title, chipTone, chipIcon, lead }: { eyebrow: string; tone: ToneName; id: string; title: string; chipTone: ToneName; chipIcon: IconName; lead: string }) {
+function SectionHead({ eyebrow, tone, id, title, chipTone, lead }: { eyebrow: string; tone: ToneName; id: string; title: string; chipTone: ToneName; lead: string }) {
   return (
     <div data-reveal="head" className="mx-auto max-w-3xl text-center">
       <Eyebrow tone={tone} className="r-fade">
         {eyebrow}
       </Eyebrow>
       <h2 id={id} className={`mt-5 ${H2}`}>
-        <ChipText text={title} tones={[chipTone]} icons={[chipIcon]} rise={{}} />
+        <ChipText text={title} tones={[chipTone]} rise={{}} />
       </h2>
       <p className="r-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-2" style={delay(200)}>
         {lead}
@@ -439,7 +440,6 @@ function ToolCard({ lang, t, slug, wide, children }: { lang: Lang; t: Dict; slug
       href={`/${lang}/${slug}`}
       data-tone={TOOL_TONES[slug]}
       className={`card lift group flex h-full flex-col p-6 ${wide ? "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-8 md:p-8" : ""}`}
-      style={wide ? { background: "linear-gradient(140deg, var(--mgmt-soft) 0%, #fff 55%, var(--acc-soft) 130%)" } : undefined}
     >
       <div className="flex flex-col">
         <div className="flex items-start justify-between gap-4">
@@ -469,7 +469,7 @@ function UmkmPreview({ t, r }: { t: Dict; r: UmkmResult }) {
   const w = TEST_CASES.find((c) => c.code === HERO_CASE)!;
   const fields = (["pendapatan", "biaya", "kas", "piutang", "utang"] as const).map((k) => ({ k, label: u.fields[k], value: w[k] }));
   return (
-    <div className="rounded-2xl border border-line bg-white p-4 shadow-card" aria-hidden="true">
+    <div className="rounded-2xl border border-line bg-surface-2 p-4" aria-hidden="true">
       <div className="space-y-2">
         {fields.map((f) => (
           <div key={f.k} className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2 text-sm">
@@ -483,7 +483,7 @@ function UmkmPreview({ t, r }: { t: Dict; r: UmkmResult }) {
       </div>
       <div className="mt-3 flex items-center justify-between rounded-xl px-3 py-2.5" data-tone={zoneTone(r.status)} style={{ background: "var(--tone-soft)" }}>
         <span className="text-sm font-medium text-ink-2">{u.statusTitle}</span>
-        <span className="font-serif text-2xl italic leading-none text-[var(--tone-ink)]">{u.zones[r.status]}</span>
+        <span className="font-mono text-xl font-medium leading-none text-[var(--tone-ink)]">{u.zones[r.status]}</span>
       </div>
     </div>
   );

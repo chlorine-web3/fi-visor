@@ -31,7 +31,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
             onClick={() => rememberLocale(l)}
             scroll={false}
             className={`inline-flex h-10 min-w-11 items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors lg:h-8 lg:min-w-9 ${
-              active ? "bg-ink text-white" : "text-muted hover:text-ink"
+              active ? "bg-ink text-page" : "text-muted hover:text-ink"
             }`}
           >
             {l.toUpperCase()}
@@ -74,7 +74,7 @@ export function SiteHeader() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-8 sm:pt-4">
-      <div className="pointer-events-auto mx-auto flex h-16 max-w-[76rem] items-center justify-between gap-3 rounded-full border border-white/80 bg-white/85 pl-4 pr-2 shadow-[0_10px_30px_-14px_rgba(13,40,90,0.35)] backdrop-blur-md sm:pl-5">
+      <div className="pointer-events-auto mx-auto flex h-16 max-w-[76rem] items-center justify-between gap-3 rounded-full border border-line bg-surface/85 pl-4 pr-2 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.7)] backdrop-blur-md sm:pl-5">
         <Link href={`/${lang}`} onClick={close} className="flex min-h-11 items-center" aria-label={t.nav.home}>
           <Wordmark />
         </Link>
@@ -105,7 +105,7 @@ export function SiteHeader() {
           </Link>
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-ink/85 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-page transition-colors hover:bg-ink/85 lg:hidden"
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
@@ -124,7 +124,7 @@ export function SiteHeader() {
       <div
         id={menuId}
         hidden={!open}
-        className="menu-pop pointer-events-auto mx-auto mt-2 max-h-[calc(100svh-6rem)] max-w-[76rem] overflow-y-auto rounded-[1.75rem] border border-white/80 bg-white/95 p-3 shadow-float backdrop-blur-md lg:hidden"
+        className="menu-pop pointer-events-auto mx-auto mt-2 max-h-[calc(100svh-6rem)] max-w-[76rem] overflow-y-auto rounded-[1.75rem] border border-line bg-surface/95 p-3 shadow-float backdrop-blur-md lg:hidden"
       >
         <nav aria-label={t.nav.main}>
           <ul>

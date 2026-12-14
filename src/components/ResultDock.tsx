@@ -48,7 +48,7 @@ export function ResultDock({
     <div
       inert={!show}
       aria-hidden={!show}
-      className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 shadow-[0_-10px_30px_-12px_rgba(13,40,90,0.25)] backdrop-blur-md transition-transform duration-200 motion-reduce:transition-none ${
+      className={`fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md transition-transform duration-200 motion-reduce:transition-none ${
         show ? "translate-y-0" : "translate-y-full"
       } ${className}`}
     >

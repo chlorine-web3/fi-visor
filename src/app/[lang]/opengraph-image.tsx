@@ -12,18 +12,19 @@ export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
-// Fonts ship with the repo (assets/fonts, SIL Open Font License): next/og cannot use next/font.
-const sans = await readFile(join(process.cwd(), "assets/fonts/plus-jakarta-sans-600.ttf"));
-const serif = await readFile(join(process.cwd(), "assets/fonts/instrument-serif-italic.ttf"));
-const sky = `data:image/jpeg;base64,${(await readFile(join(process.cwd(), "src/assets/sky-hills.jpg"))).toString("base64")}`;
+// Fonts ship with the repo (assets/fonts, IBM Plex, SIL Open Font License): next/og cannot use next/font.
+const sans = await readFile(join(process.cwd(), "assets/fonts/ibm-plex-sans-latin-500-normal.woff"));
+const mono = await readFile(join(process.cwd(), "assets/fonts/ibm-plex-mono-latin-500-normal.woff"));
+const tailor = `data:image/jpeg;base64,${(await readFile(join(process.cwd(), "src/assets/tailor-market.jpg"))).toString("base64")}`;
 
+// The three disciplines of globals.css on the charcoal ground: the word in its light ink, the underline in its colour
 const TONES = [
-  { bg: "#e5eeff", fg: "#1d4ed8", tile: "#2563eb" },
-  { bg: "#ffecdc", fg: "#c2410c", tile: "#f97316" },
-  { bg: "#ddf5e5", fg: "#15803d", tile: "#16a34a" },
+  { ink: "#b9cae2", line: "#8aa3c7" },
+  { ink: "#e3c3a9", line: "#c99a77" },
+  { ink: "#bfd0be", line: "#8fa68e" },
 ];
 
-/** The headline as words and chips, so Satori can wrap it: "[word]" becomes a coloured chip. */
+/** The headline as words, so Satori can wrap it: "[word]" becomes an underlined discipline word. */
 function headlineParts(text: string) {
   let n = 0;
   return text
@@ -37,9 +38,9 @@ export default async function Image({ params }: { params: Promise<{ lang: string
   const t = getDict(hasLocale(lang) ? lang : "en");
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: "Jakarta", color: "#0d1b33" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: "Plex", color: "#f1f1ef", background: "#1c1c1c" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders a plain img */}
-        <img src={sky} width={1200} height={677} alt="" style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 677, objectFit: "cover" }} />
+        <img src={tailor} width={840} height={630} alt="" style={{ position: "absolute", top: 0, right: 0, width: 840, height: 630, objectFit: "cover", objectPosition: "50% 45%" }} />
         <div
           style={{
             position: "absolute",
@@ -48,22 +49,23 @@ export default async function Image({ params }: { params: Promise<{ lang: string
             width: 1200,
             height: 630,
             display: "flex",
-            background: "linear-gradient(180deg, rgba(247,249,252,0.9) 0%, rgba(247,249,252,0.84) 62%, rgba(247,249,252,0.35) 100%)",
+            background: "linear-gradient(90deg, #1c1c1c 0%, #1c1c1c 36%, rgba(28,28,28,0.82) 58%, rgba(28,28,28,0.35) 100%)",
           }}
         />
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", width: "100%", padding: "56px 80px 0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ display: "flex", alignItems: "flex-end", gap: 5, width: 44, height: 44, borderRadius: 12, background: "#0d1b33", padding: "10px 9px" }}>
-              <div style={{ width: 6, height: 12, borderRadius: 3, background: "#4b8bff" }} />
-              <div style={{ width: 6, height: 18, borderRadius: 3, background: "#ff8a3d" }} />
-              <div style={{ width: 6, height: 24, borderRadius: 3, background: "#2fc46b" }} />
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", width: 760, padding: "64px 0 64px 72px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 5, width: 44, height: 44, borderRadius: 9, background: "#f1f1ef", padding: "10px 9px" }}>
+              <div style={{ width: 6, height: 12, borderRadius: 1, background: "#41566f" }} />
+              <div style={{ width: 6, height: 18, borderRadius: 1, background: "#8a5a3c" }} />
+              <div style={{ width: 6, height: 24, borderRadius: 1, background: "#4d6a4c" }} />
             </div>
-            <div style={{ fontSize: 34, letterSpacing: -1.5 }}>fivisor</div>
+            <div style={{ fontSize: 32, letterSpacing: -1 }}>fivisor</div>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", marginTop: 52, fontSize: 64, lineHeight: 1.15, letterSpacing: -2.6 }}>
-            {headlineParts(t.home.headline).map((p, i, all) =>
-              p.chip < 0 ? (
-                <span key={i} style={{ marginRight: 16, marginLeft: i > 0 && all[i - 1].chip >= 0 && /^[,.;:]/.test(p.text) ? -26 : 0 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", fontSize: 58, lineHeight: 1.18, letterSpacing: -1.6 }}>
+            {headlineParts(t.home.headline).map((p, i, all) => {
+              const glued = i + 1 < all.length && all[i + 1].chip < 0 && /^[,.;:]/.test(all[i + 1].text);
+              return p.chip < 0 ? (
+                <span key={i} style={{ marginRight: 15 }}>
                   {p.text}
                 </span>
               ) : (
@@ -71,28 +73,21 @@ export default async function Image({ params }: { params: Promise<{ lang: string
                   key={i}
                   style={{
                     display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    marginRight: 16,
-                    padding: "2px 16px 6px 8px",
-                    borderRadius: 16,
-                    background: TONES[p.chip % 3].bg,
-                    color: TONES[p.chip % 3].fg,
-                    fontFamily: "Instrument",
-                    fontStyle: "italic",
-                    letterSpacing: 0,
-                    fontSize: 70,
+                    marginRight: glued ? 0 : 15,
+                    color: TONES[p.chip % 3].ink,
+                    borderBottom: `5px solid ${TONES[p.chip % 3].line}`,
+                    lineHeight: 1.02,
                   }}
                 >
-                  <span style={{ display: "flex", width: 44, height: 44, borderRadius: 12, background: TONES[p.chip % 3].tile }} />
                   {p.text}
                 </span>
-              ),
-            )}
+              );
+            })}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 40, padding: "10px 22px 10px 12px", borderRadius: 999, background: "#ffffff", fontSize: 24, color: "#0d1b33", letterSpacing: -0.4 }}>
-            <span style={{ display: "flex", padding: "4px 12px", borderRadius: 999, background: "#e3f6ea", color: "#11703a" }}>30/30</span>
-            {t.home.badge}
+          <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily: "PlexMono", fontSize: 22, color: "#c4c5c0" }}>
+            <span style={{ display: "flex", width: 10, height: 10, borderRadius: 2, background: "#86b48f" }} />
+            <span style={{ color: "#f1f1ef" }}>30/30</span>
+            <span>{t.home.badge}</span>
           </div>
         </div>
       </div>
@@ -100,8 +95,8 @@ export default async function Image({ params }: { params: Promise<{ lang: string
     {
       ...size,
       fonts: [
-        { name: "Jakarta", data: sans, style: "normal", weight: 600 },
-        { name: "Instrument", data: serif, style: "italic", weight: 400 },
+        { name: "Plex", data: sans, style: "normal", weight: 500 },
+        { name: "PlexMono", data: mono, style: "normal", weight: 500 },
       ],
     },
   );

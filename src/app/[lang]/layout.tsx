@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { notFound } from "next/navigation";
 import { LangProvider } from "@/components/LangProvider";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -9,19 +9,19 @@ import { hasLocale, LOCALES } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 import "../globals.css";
 
-// The interface and headline face: a geometric sans drawn in Jakarta
-const body = Plus_Jakarta_Sans({
+// The interface and headline face: IBM Plex Sans, a grotesque with the plain build of a ledger
+const body = IBM_Plex_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-body",
   display: "swap",
 });
 
-// The italic serif, for the coloured words in headlines and the big numbers
-const accent = Instrument_Serif({
+// Its mono, for the big figures, step numbers and the quiet labels above headings
+const figures = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-accent",
+  weight: ["400", "500"],
+  variable: "--font-figures",
   display: "swap",
 });
 
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f7f9fc",
+  themeColor: "#1c1c1c",
 };
 
 export default async function RootLayout({ children, params }: Props) {
@@ -59,7 +59,7 @@ export default async function RootLayout({ children, params }: Props) {
   if (!hasLocale(lang)) notFound();
   const t = getDict(lang);
   return (
-    <html lang={lang} className={`${body.variable} ${accent.variable} h-full antialiased`}>
+    <html lang={lang} className={`${body.variable} ${figures.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <LangProvider lang={lang}>
           <a

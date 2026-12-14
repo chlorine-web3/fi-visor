@@ -22,7 +22,7 @@ export function ToolTabs() {
 
   return (
     <nav ref={navRef} aria-label={t.tools.navLabel} className="-mx-5 mb-10 overflow-x-auto px-5 py-1 sm:mx-0 sm:px-0">
-      <ul className="flex w-max gap-1 rounded-full border border-white/80 bg-white/70 p-1.5 shadow-[0_8px_24px_-16px_rgba(13,40,90,0.4)] backdrop-blur">
+      <ul className="flex w-max gap-1 rounded-full border border-line bg-surface/70 p-1.5 backdrop-blur">
         {TOOL_SLUGS.map((s) => {
           const href = `/${lang}/${s}`;
           const active = pathname === href;
@@ -33,7 +33,7 @@ export function ToolTabs() {
                 aria-current={active ? "page" : undefined}
                 data-tone={TOOL_TONES[s]}
                 className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full py-1 pl-1.5 pr-4 text-[0.9375rem] font-semibold transition-colors ${
-                  active ? "bg-ink text-white" : "text-ink-2 hover:bg-white hover:text-ink"
+                  active ? "bg-ink text-page" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
                 }`}
               >
                 <span className="tile h-8 w-8 rounded-full">

@@ -56,7 +56,7 @@ const en = {
     ctaDemo: "Check an example business",
     ctaHow: "How it decides",
     assurances: ["Free, no sign-up", "Runs in your browser", "Five figures to fill in"],
-    heroAlt: "Green hills under a blue sky with white clouds",
+    heroAlt: "A tailor at his sewing machine in a market stall, a boy watching beside him",
     eyebrows: { how: "How it works", indicators: "Indicators", tools: "Tools" },
     close: {
       title: "Check a [business] with five figures",
@@ -172,7 +172,7 @@ const en = {
       "Startup Health · burn multiple",
       "Startup Health · Rule of 40",
     ],
-    refPhotos: ["Home · the hills at the top"],
+    refPhotos: ["Home · the tailor at the top"],
   },
   tools: {
     navLabel: "Tools",
@@ -547,7 +547,7 @@ const id: Dict = {
     ctaDemo: "Cek dengan data contoh",
     ctaHow: "Cara memutuskan",
     assurances: ["Gratis, tanpa daftar", "Dihitung di browser", "Cukup lima angka"],
-    heroAlt: "Bukit hijau di bawah langit biru berawan putih",
+    heroAlt: "Penjahit di mesin jahitnya di kios pasar, seorang anak memperhatikan di sampingnya",
     eyebrows: { how: "Cara kerja", indicators: "Indikator", tools: "Alat" },
     close: {
       title: "Cek [UMKM] Anda dengan lima angka",
@@ -663,7 +663,7 @@ const id: Dict = {
       "Kesehatan Startup · burn multiple",
       "Kesehatan Startup · Rule of 40",
     ],
-    refPhotos: ["Beranda · bukit di bagian atas"],
+    refPhotos: ["Beranda · penjahit di bagian atas"],
   },
   tools: {
     navLabel: "Alat",

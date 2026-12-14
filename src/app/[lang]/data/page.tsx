@@ -40,7 +40,7 @@ export default async function DataPage(props: LangParams) {
 
   return (
     <div className="relative isolate">
-      <div className="absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[linear-gradient(180deg,#dcebff_0%,#eaf6ef_55%,var(--page)_100%)]" aria-hidden="true" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[linear-gradient(180deg,var(--band)_0%,var(--page)_100%)]" aria-hidden="true" />
       <div className="mx-auto w-full max-w-7xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40">
       <PageHeader id={`head-data-${lang}`} title={d.title} lead={d.lead} />
       {u.caseLang && <p className="-mt-4 mb-8 text-sm text-muted">{u.caseLang}</p>}
@@ -50,7 +50,7 @@ export default async function DataPage(props: LangParams) {
         <ul className="mt-3 flex flex-wrap gap-2">
           {sections.map((s) => (
             <li key={s.key}>
-              <a href={`#${id(s.key)}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-[0.9375rem] font-medium text-ink-2 shadow-[0_4px_12px_-10px_rgba(13,27,51,0.4)] transition-colors hover:border-accent/30 hover:bg-mgmt-soft hover:text-ink">
+              <a href={`#${id(s.key)}`} className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-4 text-[0.9375rem] font-medium text-ink-2 transition-colors hover:border-accent/30 hover:bg-mgmt-soft hover:text-ink">
                 {s.title}
               </a>
             </li>

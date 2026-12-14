@@ -38,10 +38,10 @@ const REFERENCES: { cite: string; verify?: boolean }[] = [
 /** The stand-in photograph on the home page, credited after the sources as its licence asks (home.refPhotos, same order). */
 const PHOTO_CREDITS = [
   {
-    by: "solarisgirl",
-    title: "Blue skies and green hills",
-    licence: "CC BY-SA 2.0",
-    href: "https://commons.wikimedia.org/wiki/File:Blue_skies_and_green_hills_(23317241020).jpg",
+    by: "Focusfeel",
+    title: "Penjahit Pasar",
+    licence: "CC BY-SA 4.0",
+    href: "https://commons.wikimedia.org/wiki/File:Penjahit_Pasar.jpg",
   },
 ];
 
@@ -51,7 +51,7 @@ export default async function ReferencesPage(props: LangParams) {
 
   return (
     <div className="relative isolate">
-      <div className="absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[linear-gradient(180deg,#dcebff_0%,#eaf6ef_55%,var(--page)_100%)]" aria-hidden="true" />
+      <div className="absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[linear-gradient(180deg,var(--band)_0%,var(--page)_100%)]" aria-hidden="true" />
       <div className="mx-auto w-full max-w-7xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40">
         <PageHeader id={`head-refs-${lang}`} title={h.refTitle} lead={h.refLead} />
         <p className="mb-8 inline-flex items-center gap-2 text-sm text-ink-2">
