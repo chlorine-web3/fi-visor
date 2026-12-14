@@ -13,6 +13,8 @@ const en = {
     umkmDescription: "Four indicators, twelve red flags and three decisions for a small business, from five figures.",
     dataTitle: "Case data",
     dataDescription: "The 30 test cases and the accounting, legal and management cases behind Fivisor's SME check.",
+    refsTitle: "References",
+    refsDescription: "The laws, standards and methods behind Fivisor's checks, and what each one is used for.",
     startupTitle: "Startup health",
     startupDescription: "Runway, burn multiple, LTV:CAC, CAC payback, Rule of 40 and a 36-month cash projection.",
     fraudTitle: "Transaction fraud scan",
@@ -39,7 +41,7 @@ const en = {
     languageNames: { en: "English", id: "Bahasa Indonesia" },
   },
   /** Home-page section anchors. Unique per language: Next keeps recently visited pages hidden in the DOM. */
-  anchors: { about: "about", how: "how-it-works", indicators: "indicators", demo: "demo", references: "references" },
+  anchors: { about: "about", how: "how-it-works", indicators: "indicators", demo: "demo" },
   footer: {
     privacyLabel: "Privacy:",
     privacy: "every calculation runs in your browser. The figures you enter are never uploaded or stored.",
@@ -55,7 +57,6 @@ const en = {
     ctaHow: "How it decides",
     assurances: ["Free, no sign-up", "Runs in your browser", "Five figures to fill in"],
     heroAlt: "Green hills under a blue sky with white clouds",
-    casesAlt: "Rice terraces on a green hillside in Bali",
     eyebrows: { how: "How it works", indicators: "Indicators", tools: "Tools" },
     close: {
       title: "Check a [business] with five figures",
@@ -115,15 +116,6 @@ const en = {
     statusRule:
       "The overall status is At risk when two or more indicators are at risk, Watch when any indicator is on watch or exactly one is at risk, and Healthy when all four are healthy.",
     indicatorCol: "Indicator",
-    statement: "Tested on [30 cases] before it judges yours",
-    statementText:
-      "The group's dataset holds 30 test cases, each with a reference label. Ten sit on the edges: values exactly on a threshold, zero profit, a single risky indicator, cash at twice the profit. Fivisor recomputes every case with the rules you use here.",
-    cases: {
-      title: "Test cases W01–W30",
-      matched: (n: number, total: number) => `${n} of ${total} reference labels matched`,
-      edge: "W21–W30 are the edge cases",
-      open: "See all case data",
-    },
     demoTitle: "[Four] tools in one place",
     demoLead:
       "The SME check runs on the group's dataset. The three startup tools use published benchmarks instead: the dataset's startup segment is still empty.",
@@ -154,6 +146,7 @@ const en = {
         "Beneish M-Score for earnings manipulation and Altman Z″-Score for financial distress, with statement-level red flags.",
     },
     refTitle: "Law, standards and methods",
+    refLead: "Every law, standard and method Fivisor's tools rely on, with where each one is used. Citations stay in their original language.",
     usedIn: "Used in:",
     verify: "Needs verification",
     refUsed: [
@@ -179,7 +172,7 @@ const en = {
       "Startup Health · burn multiple",
       "Startup Health · Rule of 40",
     ],
-    refPhotos: ["Home · the hills at the top", "Home · the rice terraces by the 30 cases"],
+    refPhotos: ["Home · the hills at the top"],
   },
   tools: {
     navLabel: "Tools",
@@ -512,6 +505,8 @@ const id: Dict = {
     umkmDescription: "Empat indikator, dua belas red flag dan tiga keputusan untuk UMKM, dari lima angka.",
     dataTitle: "Data kasus",
     dataDescription: "30 kasus uji serta kasus akuntansi, hukum dan manajemen di balik Cek UMKM Fivisor.",
+    refsTitle: "Referensi",
+    refsDescription: "Dasar hukum, standar dan metode di balik pemeriksaan Fivisor, beserta kegunaan masing-masing.",
     startupTitle: "Kesehatan startup",
     startupDescription: "Runway, burn multiple, LTV:CAC, payback CAC, Rule of 40 dan proyeksi kas 36 bulan.",
     fraudTitle: "Pemindaian fraud transaksi",
@@ -537,7 +532,7 @@ const id: Dict = {
     language: "Bahasa",
     languageNames: { en: "English", id: "Bahasa Indonesia" },
   },
-  anchors: { about: "tentang", how: "cara-kerja", indicators: "indikator", demo: "coba-alat", references: "referensi" },
+  anchors: { about: "tentang", how: "cara-kerja", indicators: "indikator", demo: "coba-alat" },
   footer: {
     privacyLabel: "Privasi:",
     privacy: "semua perhitungan berjalan di browser Anda. Angka yang Anda masukkan tidak pernah diunggah atau disimpan.",
@@ -553,7 +548,6 @@ const id: Dict = {
     ctaHow: "Cara memutuskan",
     assurances: ["Gratis, tanpa daftar", "Dihitung di browser", "Cukup lima angka"],
     heroAlt: "Bukit hijau di bawah langit biru berawan putih",
-    casesAlt: "Sawah terasering di lereng hijau Bali",
     eyebrows: { how: "Cara kerja", indicators: "Indikator", tools: "Alat" },
     close: {
       title: "Cek [UMKM] Anda dengan lima angka",
@@ -613,15 +607,6 @@ const id: Dict = {
     statusRule:
       "Status akhir Berisiko bila dua indikator atau lebih Berisiko, Waspada bila ada indikator Waspada atau tepat satu Berisiko, dan Sehat bila keempatnya Sehat.",
     indicatorCol: "Indikator",
-    statement: "Diuji pada [30 kasus] sebelum menilai milik Anda",
-    statementText:
-      "Dataset kelompok berisi 30 kasus uji, masing-masing dengan label rujukan. Sepuluh di antaranya kasus tepi: nilai tepat di ambang, laba nol, satu indikator Berisiko, kas dua kali laba. Fivisor menghitung ulang setiap kasus dengan aturan yang Anda pakai di sini.",
-    cases: {
-      title: "Kasus uji W01–W30",
-      matched: (n: number, total: number) => `${n} dari ${total} label rujukan cocok`,
-      edge: "W21–W30 adalah kasus tepi",
-      open: "Lihat semua data kasus",
-    },
     demoTitle: "[Empat] alat dalam satu tempat",
     demoLead:
       "Cek UMKM berjalan di atas dataset kelompok. Tiga alat startup memakai tolok ukur terpublikasi: segmen startup di dataset masih kosong.",
@@ -652,6 +637,7 @@ const id: Dict = {
         "Beneish M-Score untuk manipulasi laba dan Altman Z″-Score untuk kesulitan keuangan, dengan tanda bahaya di tingkat laporan.",
     },
     refTitle: "Dasar hukum, standar dan metode",
+    refLead: "Setiap aturan, standar dan metode yang dipakai alat Fivisor, beserta tempat masing-masing dipakai. Kutipan ditulis dalam bahasa aslinya.",
     usedIn: "Dipakai di:",
     verify: "Perlu verifikasi",
     refUsed: [
@@ -677,7 +663,7 @@ const id: Dict = {
       "Kesehatan Startup · burn multiple",
       "Kesehatan Startup · Rule of 40",
     ],
-    refPhotos: ["Beranda · bukit di bagian atas", "Beranda · sawah di samping 30 kasus"],
+    refPhotos: ["Beranda · bukit di bagian atas"],
   },
   tools: {
     navLabel: "Alat",

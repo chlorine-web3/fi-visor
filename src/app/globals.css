@@ -417,7 +417,7 @@ body {
   }
   /*
    * A group the reader has not reached yet (motion.tsx, RevealOnScroll) waits out of place: words below their mask,
-   * a lead 12px down, a card 24px down, a tile small, a bar flat, decoration faded. .r-up and .r-card also work on the group itself.
+   * a lead 12px down, a card 24px down, a bar flat, decoration faded. .r-up and .r-card also work on the group itself.
    */
   [data-armed]:not([data-revealed]) .w-rise {
     transform: translateY(calc(100% + 0.32em));
@@ -429,10 +429,6 @@ body {
   :is([data-armed]:not([data-revealed]) .r-card, .r-card[data-armed]:not([data-revealed])) {
     opacity: 0;
     transform: translateY(24px);
-  }
-  [data-armed]:not([data-revealed]) .r-pop {
-    opacity: 0;
-    transform: translateY(10px) scale(0.94);
   }
   [data-armed]:not([data-revealed]) .r-bar {
     transform: scaleY(0);
@@ -455,11 +451,6 @@ body {
       opacity 560ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms)),
       transform 760ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
   }
-  [data-armed][data-revealed] .r-pop {
-    transition:
-      opacity 480ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms)),
-      transform 480ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
-  }
   [data-armed][data-revealed] .r-bar {
     transition: transform 620ms var(--ease) calc(var(--b, 0ms) + var(--d, 0ms));
   }
@@ -475,20 +466,20 @@ body {
 /* Reduced motion: no travel, no wave and no turns; each group fades in whole */
 @media (prefers-reduced-motion: reduce) {
   :is(
-      [data-armed]:not([data-revealed]) :is(.w-rise, .r-up, .r-card, .r-pop, .r-bar, .r-fade),
+      [data-armed]:not([data-revealed]) :is(.w-rise, .r-up, .r-card, .r-bar, .r-fade),
       [data-armed]:not([data-revealed]):is(.r-up, .r-card)
     ) {
     opacity: 0;
   }
   :is(
-      [data-armed][data-revealed] :is(.w-rise, .r-up, .r-card, .r-pop, .r-bar, .r-fade),
+      [data-armed][data-revealed] :is(.w-rise, .r-up, .r-card, .r-bar, .r-fade),
       [data-armed][data-revealed]:is(.r-up, .r-card)
     ) {
     transition: opacity 320ms var(--ease);
   }
 }
 @media print {
-  :is(.w-rise, .r-up, .r-card, .r-pop, .r-bar, .r-fade) {
+  :is(.w-rise, .r-up, .r-card, .r-bar, .r-fade) {
     transform: none !important;
     opacity: 1 !important;
   }

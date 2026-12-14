@@ -11,7 +11,7 @@ export function SiteFooter({ lang, t }: { lang: Lang; t: Dict }) {
     { href: `/${lang}#${t.anchors.how}`, label: t.nav.how },
     { href: `/${lang}#${t.anchors.indicators}`, label: t.nav.indicators },
     { href: `/${lang}/data`, label: t.nav.data },
-    { href: `/${lang}#${t.anchors.references}`, label: t.nav.references },
+    { href: `/${lang}/references`, label: t.nav.references },
   ];
 
   return (

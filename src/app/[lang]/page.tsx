@@ -11,53 +11,8 @@ import { ACCOUNTING_CASES, LEGAL_CASES, MANAGEMENT_CASES, RED_FLAGS, TEST_CASES 
 import type { Dict } from "@/i18n/dictionaries";
 import { pageLocale, pageMetadata, type LangParams } from "@/i18n/page";
 import type { Lang } from "@/lib/lang";
-import { analyzeUmkm, INDICATORS, type UmkmResult, type UmkmStatus } from "@/lib/umkm";
-import rice from "@/assets/rice-terraces.jpg";
+import { analyzeUmkm, INDICATORS, type UmkmResult } from "@/lib/umkm";
 import sky from "@/assets/sky-hills.jpg";
-
-/**
- * Citations stay in their original language; what each one is used for is translated (home.refUsed, same order).
- * `verify` marks sources the group's dataset labels as needing human verification (V).
- */
-const REFERENCES: { cite: string; verify?: boolean }[] = [
-  { cite: "Peraturan Pemerintah Nomor 50 Tahun 2022 tentang Tata Cara Pelaksanaan Hak dan Pemenuhan Kewajiban Perpajakan." },
-  { cite: "Undang-Undang Nomor 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana." },
-  { cite: "Undang-Undang Nomor 20 Tahun 2008 tentang Usaha Mikro, Kecil, dan Menengah." },
-  { cite: "Undang-Undang Nomor 8 Tahun 1999 tentang Perlindungan Konsumen." },
-  { cite: "Undang-Undang Nomor 6 Tahun 1983 tentang Ketentuan Umum dan Tata Cara Perpajakan, sebagaimana telah diubah.", verify: true },
-  { cite: "Peraturan Pemerintah Nomor 55 Tahun 2022, sebagaimana diubah dengan Peraturan Pemerintah Nomor 20 Tahun 2026.", verify: true },
-  { cite: "Kitab Undang-Undang Hukum Perdata (Burgerlijk Wetboek).", verify: true },
-  { cite: "Undang-Undang Nomor 40 Tahun 2007 tentang Perseroan Terbatas." },
-  { cite: "Undang-Undang Nomor 1 Tahun 2024 tentang Perubahan Kedua atas Undang-Undang Nomor 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik." },
-  { cite: "Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi." },
-  { cite: "Peraturan Pemerintah Nomor 28 Tahun 2025 tentang Penyelenggaraan Perizinan Berusaha Berbasis Risiko.", verify: true },
-  { cite: "Ikatan Akuntan Indonesia. SAK EMKM; PSAK 2, 14, 16, 71 dan 72." },
-  { cite: "Benford, F. (1938). The law of anomalous numbers. Proceedings of the American Philosophical Society, 78(4), 551–572." },
-  { cite: "Nigrini, M. J. (2012). Benford's Law: Applications for Forensic Accounting, Auditing, and Fraud Detection. Wiley." },
-  { cite: "Iglewicz, B., & Hoaglin, D. C. (1993). How to Detect and Handle Outliers. ASQC Quality Press." },
-  { cite: "Association of Certified Fraud Examiners (2024). Occupational Fraud 2024: A Report to the Nations." },
-  { cite: "Beneish, M. D. (1999). The detection of earnings manipulation. Financial Analysts Journal, 55(5), 24–36." },
-  { cite: "Altman, E. I. (1968). Financial ratios, discriminant analysis and the prediction of corporate bankruptcy. The Journal of Finance, 23(4), 589–609." },
-  { cite: "Altman, E. I., & Hotchkiss, E. (2006). Corporate Financial Distress and Bankruptcy (3rd ed.). Wiley." },
-  { cite: "Sacks, D. (2020). The Burn Multiple. Craft Ventures." },
-  { cite: "Feld, B. (2015). The Rule of 40% for a Healthy SaaS Company. Feld Thoughts." },
-];
-
-/** The stand-in photographs on this page, credited after the sources as their licences ask (home.refPhotos, same order). */
-const PHOTO_CREDITS = [
-  {
-    by: "solarisgirl",
-    title: "Blue skies and green hills",
-    licence: "CC BY-SA 2.0",
-    href: "https://commons.wikimedia.org/wiki/File:Blue_skies_and_green_hills_(23317241020).jpg",
-  },
-  {
-    by: "Vyacheslav Argenberg",
-    title: "Rice terraces, Bali",
-    licence: "CC BY 4.0",
-    href: "https://commons.wikimedia.org/wiki/File:Rice_terraces,_Bali.jpg",
-  },
-];
 
 /** Revenue, costs, cash, receivables and debt. */
 const FIELD_COUNT = 5;
@@ -115,9 +70,9 @@ export default async function Home(props: LangParams) {
         </div>
 
         <div className="mx-auto max-w-6xl px-5 pt-32 text-center sm:px-8 sm:pt-36 short:pt-28">
-          {/* The one hard fact, as a quiet line that leads to the 30 cases further down.
+          {/* The one hard fact, as a quiet line that leads to the 30 cases on the data page.
               It runs as one sentence, so on a phone it wraps like text, its last word kept with the arrow. */}
-          <a href={`#cases-${lang}`} className="e-up group inline-block py-2.5 text-sm font-medium leading-6 text-ink-2 transition-colors hover:text-ink">
+          <Link href={`/${lang}/data`} className="e-up group inline-block py-2.5 text-sm font-medium leading-6 text-ink-2 transition-colors hover:text-ink">
             <Icon name="check" className="mr-2 inline-block h-4 w-4 align-[-0.1875rem] text-accent" />
             <span className="tabular text-ink">30/30</span>
             <span aria-hidden="true" className="mx-2">·</span>
@@ -126,7 +81,7 @@ export default async function Home(props: LangParams) {
               {badgeEnd}
               <Arrow className="ml-2 inline-block h-3.5 w-3.5 align-[-0.125rem]" />
             </span>
-          </a>
+          </Link>
           {/* The headline leads: its words rise one after another; the lead, actions and window follow while it lands */}
           <h1
             id={`hero-title-${lang}`}
@@ -283,31 +238,6 @@ export default async function Home(props: LangParams) {
         </div>
       </section>
 
-      {/* The page's moment: every test case of the group's dataset, recomputed, over the rice fields */}
-      <section aria-labelledby={`cases-${lang}`} className="relative isolate overflow-hidden">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[26rem] lg:h-full">
-          <Image src={rice} alt={h.casesAlt} fill sizes="(max-width: 1023px) 160vw, 115vw" placeholder="blur" data-source="stand-in" className="object-cover object-[50%_40%]" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,27,51,0)_40%,rgba(13,27,51,0.22))]" />
-        </div>
-        <div className="mx-auto grid max-w-7xl gap-4 px-5 pb-24 pt-56 sm:px-8 sm:pb-32 sm:pt-72 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-          <div data-reveal="head" className="card flex flex-col bg-white/95 p-7 backdrop-blur sm:p-9">
-            <h2 id={`cases-${lang}`} className="text-balance text-[2.25rem] font-medium leading-[1.12] tracking-[-0.03em] sm:text-5xl">
-              <ChipText text={h.statement} tones={["mgmt"]} icons={["grid"]} rise={{}} />
-            </h2>
-            <p className="r-up mt-6 text-lg leading-relaxed text-ink-2" style={delay(200)}>
-              {h.statementText}
-            </p>
-            <div className="r-up mt-auto pt-8" style={delay(280)}>
-              <Link href={`/${lang}/data`} className="btn btn-secondary group">
-                {h.cases.open}
-                <Arrow />
-              </Link>
-            </div>
-          </div>
-          <CasesFigure t={t} />
-        </div>
-      </section>
-
       {/* Tools */}
       <section id={t.anchors.demo} aria-labelledby={`tools-title-${lang}`}>
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-32">
@@ -378,58 +308,6 @@ export default async function Home(props: LangParams) {
               </Link>
             </li>
           </ul>
-        </div>
-      </section>
-
-      {/* References */}
-      <section id={t.anchors.references} aria-labelledby={`ref-title-${lang}`} className="ground-sky">
-        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
-            <div data-reveal="head">
-              <h2 id={`ref-title-${lang}`} className={H2}>
-                <ChipText text={h.refTitle} tones={["acc"]} rise={{}} />
-              </h2>
-              <p className="r-up mt-6 inline-flex items-center gap-2 text-sm text-ink-2" style={delay(200)}>
-                <StatusIcon tone="warn" size={10} />
-                {h.verify}
-              </p>
-            </div>
-            <ol data-reveal="" className="card r-card divide-y divide-line px-6 sm:px-8">
-              {REFERENCES.map((r, i) => (
-                <li key={r.cite} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 py-4">
-                  <span className="tabular text-sm leading-6 text-muted">{i + 1}</span>
-                  <div className="min-w-0 break-words">
-                    <p className="leading-6">{r.cite}</p>
-                    <p className="mt-1 text-sm text-muted">
-                      {h.usedIn} {h.refUsed[i]}
-                      {r.verify && (
-                        <span className="pill ml-2 px-2 py-0.5 text-xs" data-tone="warn">
-                          {h.verify}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                </li>
-              ))}
-              {PHOTO_CREDITS.map((c, i) => (
-                <li key={c.href} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 py-4">
-                  <span className="tabular text-sm leading-6 text-muted">{REFERENCES.length + i + 1}</span>
-                  <div className="min-w-0 break-words">
-                    <p className="leading-6">
-                      {c.by}.{" "}
-                      <a href={c.href} className="draw" rel="noreferrer">
-                        {c.title}
-                      </a>
-                      . Wikimedia Commons, {c.licence}.
-                    </p>
-                    <p className="mt-1 text-sm text-muted">
-                      {h.usedIn} {h.refPhotos[i]}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
         </div>
       </section>
 
@@ -551,50 +429,6 @@ function StepPreview({ step, r, lang, t }: { step: number; r: UmkmResult; lang: 
         </ul>
       )}
     </div>
-  );
-}
-
-/** All 30 test cases as tiles: Fivisor's status for each, checked against the dataset's label. */
-function CasesFigure({ t }: { t: Dict }) {
-  const u = t.umkm;
-  const rows = TEST_CASES.map((w) => {
-    const status = analyzeUmkm(w).status;
-    return { code: w.code, status, ok: status === (w.label.toLowerCase() as UmkmStatus), edge: Number(w.code.slice(1)) > 20 };
-  });
-  const matched = rows.filter((r) => r.ok).length;
-
-  return (
-    <figure data-reveal="" className="card bg-white/95 p-5 backdrop-blur sm:p-7">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <figcaption>
-          <span className="block font-semibold">{t.home.cases.title}</span>
-          <span className="mt-1 block text-sm text-ink-2">{t.home.cases.matched(matched, rows.length)}</span>
-        </figcaption>
-        {/* The count lands with the last tiles of the wave */}
-        <p className="r-up tabular font-serif text-[3.25rem] leading-[0.8] text-mgmt-ink" style={delay(560)}>
-          {matched}
-          <span className="text-3xl text-muted">/{rows.length}</span>
-        </p>
-      </div>
-      <ul className="mt-6 grid grid-cols-3 gap-2 min-[420px]:grid-cols-5 sm:grid-cols-6">
-        {rows.map((r, i) => (
-          <li
-            key={r.code}
-            data-tone={zoneTone(r.status)}
-            className={`r-pop rounded-xl bg-[var(--tone-soft)] px-2.5 py-2 ${r.edge ? "outline-1 -outline-offset-1 outline-dashed outline-[var(--tone)]" : ""}`}
-            style={delay(wave(i, rows.length, 520))}
-          >
-            <span className="tabular block text-sm font-semibold text-ink">{r.code}</span>
-            <span className="mt-0.5 flex items-center gap-1.5 text-xs font-medium text-[var(--tone-ink)]">
-              <StatusIcon tone={zoneTone(r.status)} size={8} />
-              {u.zones[r.status]}
-              {!r.ok && <span className="text-critical-ink">≠</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-sm text-ink-2">{t.home.cases.edge}</p>
-    </figure>
   );
 }
 

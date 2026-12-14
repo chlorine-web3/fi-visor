@@ -57,6 +57,7 @@ export function SiteHeader() {
     { href: `/${lang}#${t.anchors.indicators}`, label: t.nav.indicators },
     { href: `/${lang}#${t.anchors.demo}`, label: t.nav.demo, active: inTools },
     { href: `/${lang}/data`, label: t.nav.data, active: pathname === `/${lang}/data` },
+    { href: `/${lang}/references`, label: t.nav.references, active: pathname === `/${lang}/references` },
   ];
 
   // Escape closes the menu
