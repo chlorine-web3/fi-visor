@@ -124,7 +124,7 @@ const en = {
     cases: {
       title: "Test cases W01–W30",
       matched: (n: number, total: number) => `${n} of ${total} reference labels matched`,
-      edge: "W21–W30 are the edge cases.",
+      edge: "W21–W30 are the edge cases",
       open: "See all case data",
     },
     demoTitle: "[Four] tools in one place",
@@ -200,9 +200,9 @@ const en = {
     unit: "In Rp million",
     suffix: "mn",
     fields: { pendapatan: "Revenue", biaya: "Total costs", kas: "Cash", piutang: "Receivables", utang: "Debt" },
-    hints: { biaya: "Cost of goods sold plus operating costs.", kas: "Can be negative." },
+    hints: { biaya: "Cost of goods sold plus operating costs", kas: "Can be negative" },
     laba: "Profit",
-    labaHint: "Revenue minus total costs.",
+    labaHint: "Revenue minus total costs",
     questionsTitle: "What the numbers cannot show",
     questions: {
       RF08: "Are transaction documents missing, or do their amounts differ from the books?",
@@ -624,7 +624,7 @@ const id: Dict = {
     cases: {
       title: "Kasus uji W01–W30",
       matched: (n: number, total: number) => `${n} dari ${total} label rujukan cocok`,
-      edge: "W21–W30 adalah kasus tepi.",
+      edge: "W21–W30 adalah kasus tepi",
       open: "Lihat semua data kasus",
     },
     demoTitle: "[Empat] alat dalam satu tempat",
@@ -700,9 +700,9 @@ const id: Dict = {
     unit: "Dalam Rp juta",
     suffix: "jt",
     fields: { pendapatan: "Pendapatan", biaya: "Total biaya", kas: "Kas", piutang: "Piutang", utang: "Utang" },
-    hints: { biaya: "HPP ditambah biaya operasional.", kas: "Boleh negatif." },
+    hints: { biaya: "HPP ditambah biaya operasional", kas: "Boleh negatif" },
     laba: "Laba",
-    labaHint: "Pendapatan dikurangi total biaya.",
+    labaHint: "Pendapatan dikurangi total biaya",
     questionsTitle: "Yang tidak terlihat dari angka",
     questions: {
       RF08: "Ada dokumen transaksi yang hilang, atau angkanya berbeda dengan pembukuan?",

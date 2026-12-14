@@ -64,50 +64,51 @@ export default async function DataPage(props: LangParams) {
           {d.tests.matched(matched, tests.length)}
         </p>
         <div className="overflow-x-auto rounded-3xl border border-line bg-surface shadow-card">
+          {/* 15 columns that fit the page's 1214px at desktop widths: 10px cell sides and a source column that wraps from 11rem */}
           <table className="tabular w-full min-w-[72rem] text-left text-sm">
             <thead className="bg-surface-2 text-xs text-ink-2">
               <tr>
-                <th scope="col" className="px-3 py-2.5 font-medium">{d.tests.code}</th>
+                <th scope="col" className="px-2.5 py-2.5 font-medium">{d.tests.code}</th>
                 {(["pendapatan", "biaya"] as const).map((k) => (
-                  <th key={k} scope="col" className="px-3 py-2.5 text-right font-medium">{u.fields[k]}</th>
+                  <th key={k} scope="col" className="px-2.5 py-2.5 text-right font-medium">{u.fields[k]}</th>
                 ))}
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">{u.laba}</th>
+                <th scope="col" className="px-2.5 py-2.5 text-right font-medium">{u.laba}</th>
                 {(["kas", "piutang", "utang"] as const).map((k) => (
-                  <th key={k} scope="col" className="px-3 py-2.5 text-right font-medium">{u.fields[k]}</th>
+                  <th key={k} scope="col" className="px-2.5 py-2.5 text-right font-medium">{u.fields[k]}</th>
                 ))}
                 {INDICATORS.map((k) => (
-                  <th key={k} scope="col" className="px-3 py-2.5 font-medium">{u.indicators[k].formula}</th>
+                  <th key={k} scope="col" className="px-2.5 py-2.5 font-medium">{u.indicators[k].formula}</th>
                 ))}
-                <th scope="col" className="px-3 py-2.5 font-medium">{d.tests.fivisor}</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">{d.tests.label}</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">{d.tests.match}</th>
-                <th scope="col" className="min-w-[16rem] px-3 py-2.5 font-medium">{d.source}</th>
+                <th scope="col" className="px-2.5 py-2.5 font-medium">{d.tests.fivisor}</th>
+                <th scope="col" className="px-2.5 py-2.5 font-medium">{d.tests.label}</th>
+                <th scope="col" className="px-2.5 py-2.5 font-medium">{d.tests.match}</th>
+                <th scope="col" className="min-w-[11rem] px-2.5 py-2.5 font-medium">{d.source}</th>
               </tr>
             </thead>
             <tbody>
               {tests.map(({ w, r, ok }) => (
                 <tr key={w.code} className="border-t border-line align-top">
-                  <th scope="row" className={`px-3 py-2.5 font-medium ${Number(w.code.slice(1)) > 20 ? "text-accent" : "text-ink"}`}>{w.code}</th>
-                  <td className="px-3 py-2.5 text-right">{num.format(w.pendapatan)}</td>
-                  <td className="px-3 py-2.5 text-right">{num.format(w.biaya)}</td>
-                  <td className="px-3 py-2.5 text-right">{num.format(Math.round(r.laba * 100) / 100)}</td>
-                  <td className="px-3 py-2.5 text-right">{num.format(w.kas)}</td>
-                  <td className="px-3 py-2.5 text-right">{num.format(w.piutang)}</td>
-                  <td className="px-3 py-2.5 text-right">{num.format(w.utang)}</td>
+                  <th scope="row" className={`px-2.5 py-2.5 font-medium ${Number(w.code.slice(1)) > 20 ? "text-accent" : "text-ink"}`}>{w.code}</th>
+                  <td className="px-2.5 py-2.5 text-right">{num.format(w.pendapatan)}</td>
+                  <td className="px-2.5 py-2.5 text-right">{num.format(w.biaya)}</td>
+                  <td className="px-2.5 py-2.5 text-right">{num.format(Math.round(r.laba * 100) / 100)}</td>
+                  <td className="px-2.5 py-2.5 text-right">{num.format(w.kas)}</td>
+                  <td className="px-2.5 py-2.5 text-right">{num.format(w.piutang)}</td>
+                  <td className="px-2.5 py-2.5 text-right">{num.format(w.utang)}</td>
                   {r.indicators.map((i) => (
-                    <td key={i.key} className="whitespace-nowrap px-3 py-2.5">
+                    <td key={i.key} className="whitespace-nowrap px-2.5 py-2.5">
                       <span className="inline-flex items-center gap-1.5" title={u.zones[i.zone]}>
                         <StatusIcon tone={zoneTone(i.zone)} size={8} />
                         {fmtShare(i.value)}
                       </span>
                     </td>
                   ))}
-                  <td className="px-3 py-2.5">
+                  <td className="px-2.5 py-2.5">
                     <ZoneMark zone={r.status} t={u} />
                   </td>
-                  <td className="px-3 py-2.5 text-ink-2">{u.zones[w.label.toLowerCase() as UmkmStatus]}</td>
-                  <td className={`px-3 py-2.5 ${ok ? "text-good-ink" : "text-critical-ink"}`}>{ok ? d.tests.yes : d.tests.no}</td>
-                  <td className="px-3 py-2.5 font-sans text-xs leading-relaxed text-ink-2">
+                  <td className="px-2.5 py-2.5 text-ink-2">{u.zones[w.label.toLowerCase() as UmkmStatus]}</td>
+                  <td className={`px-2.5 py-2.5 ${ok ? "text-good-ink" : "text-critical-ink"}`}>{ok ? d.tests.yes : d.tests.no}</td>
+                  <td className="px-2.5 py-2.5 font-sans text-xs leading-relaxed text-ink-2">
                     <span className="text-muted">{w.source}</span> <span lang={caseLang}>{w.note}</span>
                   </td>
                 </tr>
@@ -250,7 +251,7 @@ export default async function DataPage(props: LangParams) {
 function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 py-12">
-      <h2 id={`${id}-title`} className="text-balance text-[1.9rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[2.5rem]">
+      <h2 id={`${id}-title`} className="text-balance text-[1.9rem] font-medium leading-[1.12] tracking-[-0.02em] sm:text-[2.5rem]">
         {title}
       </h2>
       {lead && <p className="mt-3 max-w-3xl text-ink-2">{lead}</p>}

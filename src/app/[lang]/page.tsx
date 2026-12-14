@@ -46,8 +46,7 @@ const REFERENCES: { cite: string; verify?: boolean }[] = [
 /** Revenue, costs, cash, receivables and debt. */
 const FIELD_COUNT = 5;
 const ZONES = ["sehat", "waspada", "berisiko"] as const;
-/** One colour per indicator: margin, receivables, cash to profit, debt. */
-const INDICATOR_TONES: ToneName[] = ["acc", "law", "mgmt", "sun"];
+/** Margin, receivables, cash to profit, debt. Their cards stay neutral: inside them colour means a zone. */
 const INDICATOR_ICONS: IconName[] = ["pulse", "doc", "calc", "bank"];
 /** Benford's expected first-digit shares, log10(1 + 1/d), for the scan's card. */
 const BENFORD = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => Math.log10(1 + 1 / d));
@@ -55,7 +54,7 @@ const BENFORD = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => Math.log10(1 + 1 / d));
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 /** The i-th of n parts' delay in a wave of `spread` ms: the gaps shrink as it goes (globals.css, Arrivals). */
 const wave = (i: number, n: number, spread: number) => Math.round(spread * (1 - (1 - i / Math.max(1, n - 1)) ** 2));
-const H2 = "text-balance text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-5xl lg:text-[3.4rem]";
+const H2 = "text-balance text-[2.25rem] font-medium leading-[1.12] tracking-[-0.03em] sm:text-5xl lg:text-[3.4rem]";
 
 export async function generateMetadata(props: LangParams): Promise<Metadata> {
   const { lang, t } = await pageLocale(props);
@@ -68,11 +67,14 @@ export default async function Home(props: LangParams) {
   const a = h.about;
   const hero = analyzeUmkm(TEST_CASES.find((c) => c.code === HERO_CASE)!);
   const facts = [
-    { value: String(FIELD_COUNT), label: a.facts.inputs, tone: "acc", icon: "pencil" },
-    { value: String(RED_FLAGS.length), label: a.facts.flags, tone: "law", icon: "alert" },
-    { value: String(ACCOUNTING_CASES.length + LEGAL_CASES.length + MANAGEMENT_CASES.length), label: a.facts.cases, tone: "mgmt", icon: "book" },
+    { value: String(FIELD_COUNT), label: a.facts.inputs, tone: "acc" },
+    { value: String(RED_FLAGS.length), label: a.facts.flags, tone: "law" },
+    { value: String(ACCOUNTING_CASES.length + LEGAL_CASES.length + MANAGEMENT_CASES.length), label: a.facts.cases, tone: "mgmt" },
   ] as const;
   const audienceIcons: IconName[] = ["store", "cap", "bank"];
+  const badgeCut = h.badge.lastIndexOf(" ");
+  const badgeLead = h.badge.slice(0, badgeCut);
+  const badgeEnd = h.badge.slice(badgeCut + 1);
 
   return (
     <>
@@ -97,17 +99,22 @@ export default async function Home(props: LangParams) {
         </div>
 
         <div className="mx-auto max-w-6xl px-5 pt-32 text-center sm:px-8 sm:pt-36 short:pt-28">
-          <p className="e-up inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/75 py-1 pl-1 pr-4 text-sm font-medium text-ink shadow-[0_6px_20px_-12px_rgba(13,40,90,0.4)] backdrop-blur">
-            <span className="pill px-2.5 py-1 text-xs" data-tone="good">
-              <Icon name="check" className="h-3.5 w-3.5" />
-              30/30
+          {/* The one hard fact, as a quiet line that leads to the 30 cases further down.
+              It runs as one sentence, so on a phone it wraps like text, its last word kept with the arrow. */}
+          <a href={`#cases-${lang}`} className="e-up group inline-block py-2.5 text-sm font-medium leading-6 text-ink-2 transition-colors hover:text-ink">
+            <Icon name="check" className="mr-2 inline-block h-4 w-4 align-[-0.1875rem] text-accent" />
+            <span className="tabular text-ink">30/30</span>
+            <span aria-hidden="true" className="mx-2">·</span>
+            {badgeLead}{" "}
+            <span className="whitespace-nowrap">
+              {badgeEnd}
+              <Arrow className="ml-2 inline-block h-3.5 w-3.5 align-[-0.125rem]" />
             </span>
-            {h.badge}
-          </p>
+          </a>
           {/* The headline leads: its words rise one after another; the lead, actions and window follow while it lands */}
           <h1
             id={`hero-title-${lang}`}
-            className="mx-auto mt-6 max-w-5xl text-balance text-[2.5rem] font-semibold leading-[1.12] tracking-[-0.045em] sm:text-[3.4rem] lg:text-[clamp(3.25rem,min(4.6vw,8svh),4.25rem)]"
+            className="mx-auto mt-4 max-w-5xl text-balance text-[2.5rem] font-medium leading-[1.12] tracking-[-0.03em] sm:text-[3.4rem] lg:text-[clamp(3.25rem,min(4.6vw,8svh),4.25rem)]"
           >
             <ChipText text={h.headline} tones={["acc", "law", "mgmt"]} icons={["calc", "scale", "flag"]} rise={{ start: 80 }} />
           </h1>
@@ -123,14 +130,6 @@ export default async function Home(props: LangParams) {
               {h.ctaHow}
             </Link>
           </div>
-          <ul className="e-up mt-6 flex flex-wrap justify-center gap-2 text-sm font-medium text-ink" style={delay(380)}>
-            {h.assurances.map((x) => (
-              <li key={x} className="flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 py-1.5 pl-2.5 pr-3.5 backdrop-blur">
-                <Icon name="check" className="h-4 w-4 text-accent" />
-                {x}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className="e-rise mx-auto mt-14 max-w-6xl px-3 pb-20 sm:px-8 sm:pb-28 short:mt-10" style={delay(440)}>
@@ -156,12 +155,8 @@ export default async function Home(props: LangParams) {
             {facts.map((f) => (
               <div key={f.label} data-tone={f.tone} data-reveal="" className="r-card flex flex-col rounded-3xl bg-[var(--tone-soft)] p-5 sm:p-6">
                 <dt className="font-medium text-[var(--tone-ink)]">{f.label}</dt>
-                <dd className="order-first mb-5 flex items-start justify-between gap-4 sm:mb-8">
-                  <span className="tabular font-serif text-[2.4rem] italic leading-[0.8] text-[var(--tone-ink)] sm:text-[3.25rem]">{f.value}</span>
-                  <span className="tile h-10 w-10" aria-hidden="true">
-                    <Icon name={f.icon} />
-                  </span>
-                </dd>
+                {/* A stat is its figure and its label: an upright serif figure, the italic kept for words in chips */}
+                <dd className="tabular order-first mb-5 font-serif text-[2.4rem] leading-[0.8] text-[var(--tone-ink)] sm:mb-8 sm:text-[3.25rem]">{f.value}</dd>
               </div>
             ))}
           </dl>
@@ -191,7 +186,7 @@ export default async function Home(props: LangParams) {
           </h3>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
             {a.audience.map((x, i) => (
-              <li key={x.title} data-reveal="" className="card r-card p-6" data-tone={DISCIPLINES[i].tone}>
+              <li key={x.title} data-reveal="" className="card r-card p-6" data-tone="neutral">
                 <span className="tile h-11 w-11">
                   <Icon name={audienceIcons[i]} />
                 </span>
@@ -239,7 +234,7 @@ export default async function Home(props: LangParams) {
             {INDICATORS.map((k, n) => {
               const ind = t.umkm.indicators[k];
               return (
-                <li key={k} data-reveal="" className="card r-card flex min-w-0 flex-col p-6" data-tone={INDICATOR_TONES[n]}>
+                <li key={k} data-reveal="" className="card r-card flex min-w-0 flex-col p-6" data-tone="neutral">
                   <span className="tile h-10 w-10">
                     <Icon name={INDICATOR_ICONS[n]} />
                   </span>
@@ -280,7 +275,7 @@ export default async function Home(props: LangParams) {
         </div>
         <div className="mx-auto grid max-w-7xl gap-4 px-5 pb-24 pt-56 sm:px-8 sm:pb-32 sm:pt-72 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
           <div data-reveal="head" className="card flex flex-col bg-white/95 p-7 backdrop-blur sm:p-9">
-            <h2 id={`cases-${lang}`} className="text-balance text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-5xl">
+            <h2 id={`cases-${lang}`} className="text-balance text-[2.25rem] font-medium leading-[1.12] tracking-[-0.03em] sm:text-5xl">
               <ChipText text={h.statement} tones={["mgmt"]} icons={["grid"]} rise={{}} />
             </h2>
             <p className="r-up mt-6 text-lg leading-relaxed text-ink-2" style={delay(200)}>
@@ -386,7 +381,7 @@ export default async function Home(props: LangParams) {
             <ol data-reveal="" className="card r-card divide-y divide-line px-6 sm:px-8">
               {REFERENCES.map((r, i) => (
                 <li key={r.cite} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 py-4">
-                  <span className="tabular font-serif text-xl italic leading-6 text-acc">{i + 1}</span>
+                  <span className="tabular text-sm leading-6 text-muted">{i + 1}</span>
                   <div className="min-w-0 break-words">
                     <p className="leading-6">{r.cite}</p>
                     <p className="mt-1 text-sm text-muted">
@@ -424,11 +419,14 @@ export default async function Home(props: LangParams) {
                 {h.close.secondary}
               </Link>
             </div>
+            {/* What it costs to try, right before trying it (the About section already gives the figures) */}
             <ul className="r-fade mt-10 flex flex-wrap justify-center gap-3" style={delay(340)}>
-              {facts.map((f) => (
-                <li key={f.label} data-tone={f.tone} className="flex items-center gap-2.5 rounded-full bg-white/80 py-1.5 pl-1.5 pr-4 text-sm font-medium text-ink shadow-[0_4px_14px_-8px_rgba(13,27,51,0.25)]">
-                  <span className="tile tabular h-8 min-w-8 rounded-full bg-[var(--tone-ink)] px-2 text-sm font-bold">{f.value}</span>
-                  {f.label}
+              {h.assurances.map((x) => (
+                <li key={x} className="flex items-center gap-2.5 rounded-xl border border-line bg-white/85 py-2 pl-2 pr-4 text-sm font-medium text-ink">
+                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent/10 text-accent" aria-hidden="true">
+                    <Icon name="check" className="h-4 w-4" />
+                  </span>
+                  {x}
                 </li>
               ))}
             </ul>
@@ -540,7 +538,7 @@ function CasesFigure({ t }: { t: Dict }) {
           <span className="mt-1 block text-sm text-ink-2">{t.home.cases.matched(matched, rows.length)}</span>
         </figcaption>
         {/* The count lands with the last tiles of the wave */}
-        <p className="r-up tabular font-serif text-[3.25rem] italic leading-[0.8] text-mgmt-ink" style={delay(560)}>
+        <p className="r-up tabular font-serif text-[3.25rem] leading-[0.8] text-mgmt-ink" style={delay(560)}>
           {matched}
           <span className="text-3xl text-muted">/{rows.length}</span>
         </p>

@@ -79,7 +79,7 @@ export function SiteFooter({ lang, t }: { lang: Lang; t: Dict }) {
       <p
         aria-hidden="true"
         data-reveal=""
-        className="pointer-events-none -mb-[0.2em] select-none text-center text-[clamp(6rem,25vw,24rem)] font-extrabold leading-[0.8] tracking-[-0.07em] text-[#e3f4e9]"
+        className="pointer-events-none -mb-[0.2em] select-none text-center text-[clamp(6rem,25vw,24rem)] font-medium leading-[0.8] tracking-[-0.06em] text-[#e3f4e9]"
       >
         <span className="r-edge block">fivisor</span>
       </p>

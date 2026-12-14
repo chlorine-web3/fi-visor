@@ -192,7 +192,8 @@ export function ChipText({
           return mark ? (
             <span key={i} className="whitespace-nowrap">
               {chip}
-              <span className="-ml-[0.06em]">{mark}</span>
+              {/* The comma or stop sits against the chip's ground, not a space away from it */}
+              <span className="-ml-[0.16em]">{mark}</span>
             </span>
           ) : (
             <span key={i}>{chip}</span>
@@ -245,7 +246,7 @@ function RiseText({ text, tones, icons, start }: { text: string; tones: readonly
                   <Chip tone={tones[x.k % tones.length]} icon={icons[x.k]}>
                     {x.chip}
                   </Chip>
-                  {x.mark && <span className="-ml-[0.06em]">{x.mark}</span>}
+                  {x.mark && <span className="-ml-[0.16em]">{x.mark}</span>}
                 </>
               )}
             </span>
@@ -283,7 +284,7 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <Logo />
-      <span className="text-[1.3rem] font-bold leading-none tracking-[-0.04em] text-ink">fivisor</span>
+      <span className="text-[1.3rem] font-semibold leading-none tracking-[-0.03em] text-ink">fivisor</span>
     </span>
   );
 }

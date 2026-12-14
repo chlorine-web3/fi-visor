@@ -21,7 +21,7 @@ export function PageHeader({ id, title, lead }: { id: string; title: string; lea
   return (
     <div id={id} data-enter="" className="mb-10 max-w-3xl">
       <EnterOnce target={id} />
-      <h1 className="text-balance text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-[3.4rem]">
+      <h1 className="text-balance text-[2.4rem] font-medium leading-[1.08] tracking-[-0.03em] sm:text-[3.4rem]">
         <ChipText text={title} tones={["acc"]} rise={{}} />
       </h1>
       <p className="e-up mt-4 text-lg leading-relaxed text-ink-2" style={{ "--d": "200ms" } as CSSProperties}>

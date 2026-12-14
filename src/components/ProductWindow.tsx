@@ -52,16 +52,16 @@ export function ProductWindow({ t, className = "" }: { t: Dict; className?: stri
     <div
       role="group"
       aria-label={`${t.tools.umkm}, ${label}`}
-      className={`rounded-[1.75rem] border border-white/80 bg-white/60 p-1.5 shadow-float backdrop-blur-xl sm:p-2 ${className}`}
+      className={`rounded-[1.75rem] border border-line bg-surface p-1.5 shadow-float sm:p-2 ${className}`}
     >
       <div className="flex overflow-hidden rounded-[1.4rem] border border-line bg-surface text-left">
         {/* Sidebar: the four tools, the SME check open */}
         <div className="hidden w-60 shrink-0 flex-col border-r border-line bg-page p-4 lg:flex">
           <div className="flex items-center gap-2 px-1.5">
             <Logo className="h-7 w-7" />
-            <span className="text-lg font-bold tracking-[-0.04em]">fivisor</span>
+            <span className="text-lg font-semibold tracking-[-0.03em]">fivisor</span>
           </div>
-          <p className="mt-7 px-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted">{t.nav.tools}</p>
+          <p className="mt-7 px-2 text-xs font-medium text-muted">{t.nav.tools}</p>
           <ul className="mt-2 space-y-1">
             {TOOL_SLUGS.map((s) => (
               <li key={s}>

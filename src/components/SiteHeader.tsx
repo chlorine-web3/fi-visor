@@ -30,7 +30,7 @@ export function LangSwitch({ className = "" }: { className?: string }) {
             aria-label={t.nav.languageNames[l]}
             onClick={() => rememberLocale(l)}
             scroll={false}
-            className={`inline-flex h-10 min-w-11 items-center justify-center rounded-full px-2.5 text-xs font-bold tracking-wide transition-colors lg:h-8 lg:min-w-9 ${
+            className={`inline-flex h-10 min-w-11 items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors lg:h-8 lg:min-w-9 ${
               active ? "bg-ink text-white" : "text-muted hover:text-ink"
             }`}
           >
@@ -98,7 +98,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <LangSwitch />
-          <Link href={`/${lang}/umkm`} className="btn btn-primary group hidden !min-h-11 !px-5 lg:inline-flex">
+          <Link href={`/${lang}/umkm`} className="btn btn-primary group hidden !min-h-11 !rounded-full !px-5 lg:inline-flex">
             {t.tools.umkm}
             <Arrow />
           </Link>
@@ -140,7 +140,7 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t.nav.tools}</p>
+          <p className="mt-3 px-4 text-sm font-medium text-muted">{t.nav.tools}</p>
           <ul className="mt-2 grid gap-2 sm:grid-cols-2">
             {TOOL_SLUGS.map((s) => {
               const href = `/${lang}/${s}`;
