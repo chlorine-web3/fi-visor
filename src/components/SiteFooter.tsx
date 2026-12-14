@@ -4,22 +4,6 @@ import { LangSwitch } from "@/components/SiteHeader";
 import type { Dict } from "@/i18n/dictionaries";
 import type { Lang } from "@/lib/lang";
 
-/** The stand-in photographs the site uses, credited once here. */
-const PHOTO_CREDITS = [
-  {
-    title: "Blue skies and green hills",
-    by: "solarisgirl",
-    licence: "CC BY-SA 2.0",
-    href: "https://commons.wikimedia.org/wiki/File:Blue_skies_and_green_hills_(23317241020).jpg",
-  },
-  {
-    title: "Rice terraces, Bali",
-    by: "Vyacheslav Argenberg",
-    licence: "CC BY 4.0",
-    href: "https://commons.wikimedia.org/wiki/File:Rice_terraces,_Bali.jpg",
-  },
-];
-
 export function SiteFooter({ lang, t }: { lang: Lang; t: Dict }) {
   const f = t.footer;
   const pages = [
@@ -32,7 +16,7 @@ export function SiteFooter({ lang, t }: { lang: Lang; t: Dict }) {
 
   return (
     <footer id={`footer-${lang}`} className="border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-16 sm:px-8 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] md:gap-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 md:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] md:gap-8">
         <div className="max-w-sm">
           <Link href={`/${lang}`} aria-label={t.nav.home} className="inline-flex min-h-11 items-center">
             <Wordmark />
@@ -49,25 +33,6 @@ export function SiteFooter({ lang, t }: { lang: Lang; t: Dict }) {
         <div>
           <p className="text-sm font-semibold text-ink">{t.nav.language}</p>
           <LangSwitch className="mt-4 w-fit" />
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="space-y-2 border-t border-line pb-12 pt-6 text-sm text-muted">
-        <p>{f.disclaimer}</p>
-        <p>
-          {f.photos}:{" "}
-          {PHOTO_CREDITS.map((c, i) => (
-            <span key={c.href}>
-              {i > 0 && "; "}
-              <a href={c.href} className="draw text-ink-2 hover:text-ink" rel="noreferrer">
-                {c.title}
-              </a>{" "}
-              {lang === "id" ? "oleh" : "by"} {c.by}, {c.licence}
-            </span>
-          ))}
-          , Wikimedia Commons.
-        </p>
         </div>
       </div>
     </footer>

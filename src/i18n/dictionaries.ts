@@ -43,11 +43,8 @@ const en = {
   footer: {
     privacyLabel: "Privacy:",
     privacy: "every calculation runs in your browser. The figures you enter are never uploaded or stored.",
-    disclaimer:
-      "Fivisor gives screening indicators for review, not financial, legal or tax advice. A red flag is an early sign to look closer, not proof of fraud or of a crime.",
     blurb: "A financial check for small businesses, built by students of accounting, law and management.",
     pages: "Pages",
-    photos: "Photos",
   },
   home: {
     tagline: "Financial check for small businesses",
@@ -182,6 +179,7 @@ const en = {
       "Startup Health · burn multiple",
       "Startup Health · Rule of 40",
     ],
+    refPhotos: ["Home · the hills at the top", "Home · the rice terraces by the 30 cases"],
   },
   tools: {
     navLabel: "Tools",
@@ -543,11 +541,8 @@ const id: Dict = {
   footer: {
     privacyLabel: "Privasi:",
     privacy: "semua perhitungan berjalan di browser Anda. Angka yang Anda masukkan tidak pernah diunggah atau disimpan.",
-    disclaimer:
-      "Fivisor memberi indikator penyaringan untuk ditinjau, bukan nasihat keuangan, hukum atau pajak. Red flag adalah indikasi awal untuk diperiksa lebih dekat, bukan bukti kecurangan atau tindak pidana.",
     blurb: "Cek keuangan untuk UMKM, disusun mahasiswa akuntansi, hukum dan manajemen.",
     pages: "Halaman",
-    photos: "Foto",
   },
   home: {
     tagline: "Cek keuangan UMKM",
@@ -682,6 +677,7 @@ const id: Dict = {
       "Kesehatan Startup · burn multiple",
       "Kesehatan Startup · Rule of 40",
     ],
+    refPhotos: ["Beranda · bukit di bagian atas", "Beranda · sawah di samping 30 kasus"],
   },
   tools: {
     navLabel: "Alat",

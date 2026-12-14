@@ -43,6 +43,22 @@ const REFERENCES: { cite: string; verify?: boolean }[] = [
   { cite: "Feld, B. (2015). The Rule of 40% for a Healthy SaaS Company. Feld Thoughts." },
 ];
 
+/** The stand-in photographs on this page, credited after the sources as their licences ask (home.refPhotos, same order). */
+const PHOTO_CREDITS = [
+  {
+    by: "solarisgirl",
+    title: "Blue skies and green hills",
+    licence: "CC BY-SA 2.0",
+    href: "https://commons.wikimedia.org/wiki/File:Blue_skies_and_green_hills_(23317241020).jpg",
+  },
+  {
+    by: "Vyacheslav Argenberg",
+    title: "Rice terraces, Bali",
+    licence: "CC BY 4.0",
+    href: "https://commons.wikimedia.org/wiki/File:Rice_terraces,_Bali.jpg",
+  },
+];
+
 /** Revenue, costs, cash, receivables and debt. */
 const FIELD_COUNT = 5;
 const ZONES = ["sehat", "waspada", "berisiko"] as const;
@@ -391,6 +407,23 @@ export default async function Home(props: LangParams) {
                           {h.verify}
                         </span>
                       )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+              {PHOTO_CREDITS.map((c, i) => (
+                <li key={c.href} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-2 py-4">
+                  <span className="tabular text-sm leading-6 text-muted">{REFERENCES.length + i + 1}</span>
+                  <div className="min-w-0 break-words">
+                    <p className="leading-6">
+                      {c.by}.{" "}
+                      <a href={c.href} className="draw" rel="noreferrer">
+                        {c.title}
+                      </a>
+                      . Wikimedia Commons, {c.licence}.
+                    </p>
+                    <p className="mt-1 text-sm text-muted">
+                      {h.usedIn} {h.refPhotos[i]}
                     </p>
                   </div>
                 </li>
